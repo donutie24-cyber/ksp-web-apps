@@ -59,10 +59,14 @@
       applyTheme(getTheme() === 'light' ? 'dark' : 'light');
     });
 
-    // Prefer top-right of .toolbar next to Refresh button
+    // Prefer top-right of .toolbar next to Refresh button, or #kspTopRightSlot on Portal
+    var topSlot = document.getElementById('kspTopRightSlot');
     var toolbar = document.querySelector('.toolbar');
     var refreshBtn = document.getElementById('btnRefreshTop') || document.getElementById('btnRefreshDash');
-    if (refreshBtn && refreshBtn.parentElement) {
+    if (topSlot) {
+      btn.style.padding = '6px 12px';
+      topSlot.appendChild(btn);
+    } else if (refreshBtn && refreshBtn.parentElement) {
       refreshBtn.parentElement.appendChild(btn);
     } else if (toolbar) {
       var rightBox = toolbar.querySelector('.toolbar-right');
@@ -137,5 +141,5 @@
     initMobileDrawer();
   }
 
-  window.KSPTheme = { get: getTheme, set: applyTheme };
+  window.KSPTheme = { get: getTheme, set: applyTheme, flags: FLAG_SVGS };
 })();

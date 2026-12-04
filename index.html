@@ -31,60 +31,143 @@
   details { margin-top:14px; font-size:12px; color:var(--muted); }
   summary { cursor:pointer; }
   .link { background:none; color:var(--accent); font-size:12px; padding:0; text-decoration:underline; font-weight:400; }
-.switch { margin-top:14px; font-size:12px; color:var(--muted); text-align:center; }
+  .switch { margin-top:14px; font-size:12px; color:var(--muted); text-align:center; }
+  #kspTopRightSlot { position:fixed; top:12px; right:14px; z-index:999; display:flex; align-items:center; gap:8px; }
+  .lang-dd { position:relative; }
+  .lang-toggle-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700;
+    background:rgba(30,41,59,.92); color:#e2e8f0; border:1px solid #334155;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); transition:border-color .15s, background .15s;
+  }
+  .lang-toggle-btn:hover { border-color:var(--accent); }
+  .lang-toggle-btn .caret { font-size:10px; opacity:.75; margin-left:1px; }
+  .lang-menu {
+    position:absolute; top:calc(100% + 6px); right:0; min-width:154px;
+    background:#0f172a; border:1px solid #334155; border-radius:10px;
+    padding:5px; box-shadow:0 14px 36px rgba(0,0,0,.45);
+    display:none; flex-direction:column; gap:2px; z-index:1001;
+  }
+  .lang-dd.open .lang-menu { display:flex; }
+  .lang-opt {
+    display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+    padding:7px 10px; border-radius:7px; font-size:12.5px; font-weight:600;
+    background:transparent; color:#e2e8f0; border:none;
+  }
+  .lang-opt:hover { background:#1e293b; }
+  .lang-opt.active { background:rgba(56,189,248,.18); color:#38bdf8; }
+  .lang-opt .ck { margin-left:auto; font-size:11px; }
+  html[data-theme="light"] .lang-toggle-btn {
+    background:#ffffff; color:#0f172a; border-color:#cbd5e1;
+    box-shadow:0 2px 10px rgba(15,23,42,.08);
+  }
+  html[data-theme="light"] .lang-toggle-btn:hover { border-color:#0284c7; }
+  html[data-theme="light"] .lang-menu {
+    background:#ffffff; border-color:#cbd5e1;
+    box-shadow:0 12px 30px rgba(15,23,42,.14);
+  }
+  html[data-theme="light"] .lang-opt { color:#0f172a; }
+  html[data-theme="light"] .lang-opt:hover { background:#f1f5f9; }
+  html[data-theme="light"] .lang-opt.active { background:#e0f2fe; color:#0284c7; }
+  .brand-header { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:18px; }
+  .brand-logo-wrap {
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#ffffff; border-radius:10px; padding:10px 18px;
+    box-shadow:0 4px 16px rgba(0,0,0,.28); margin-bottom:10px; max-width:100%;
+  }
+  .brand-logo-wrap img { display:block; height:48px; width:auto; max-width:100%; object-fit:contain; }
+  html[data-theme="light"] .brand-logo-wrap {
+    background:transparent; box-shadow:none; padding:4px 0;
+  }
+  .brand-header .sub { margin-bottom:0; }
+  .portal-brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .portal-logo-wrap {
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#ffffff; border-radius:8px; padding:6px 10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.22);
+  }
+  .portal-logo-wrap img { display:block; height:32px; width:auto; object-fit:contain; }
+  html[data-theme="light"] .portal-logo-wrap {
+    background:transparent; box-shadow:none; padding:0;
+  }
 </style>
 <link rel="stylesheet" href="shared/theme_responsive.css">
 <script src="shared/theme_responsive.js"></script>
 </head>
 <body>
 
+<div id="kspTopRightSlot">
+  <div class="lang-dd" id="langDd">
+    <button type="button" class="lang-toggle-btn" id="btnLangToggle" aria-haspopup="listbox" aria-expanded="false">
+      <span id="langToggleFlag"></span>
+      <span id="langToggleLabel">ไทย</span>
+      <span class="caret">▾</span>
+    </button>
+    <div class="lang-menu" id="langMenu" role="listbox"></div>
+  </div>
+</div>
+
 <div class="box" id="loginBox">
-  <h1>KSP Web Apps</h1>
-  <div class="sub">เข้าสู่ระบบ / Đăng nhập / Sign in</div>
+  <div class="brand-header">
+    <div class="brand-logo-wrap">
+      <img src="shared/assets/Logo_KSP_Vietnam_Transparent.png" alt="KSP Vietnam">
+    </div>
+    <div class="sub" data-i18n="loginSub">เข้าสู่ระบบเพื่อใช้งานแอพพลิเคชันภายใน</div>
+  </div>
   <form id="loginForm" autocomplete="on">
-    <label for="inUser">Username</label>
+    <label for="inUser" data-i18n="lblUser">ชื่อผู้ใช้ (Username)</label>
     <input id="inUser" name="username" autocomplete="username" required>
-    <label for="inPass">Password</label>
+    <label for="inPass" data-i18n="lblPass">รหัสผ่าน (Password)</label>
     <input id="inPass" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn-primary" id="btnLogin" type="submit">เข้าสู่ระบบ / Login</button>
+    <button class="btn-primary" id="btnLogin" type="submit" data-i18n="btnLogin">เข้าสู่ระบบ</button>
     <div class="msg" id="loginMsg"></div>
   </form>
-  <div class="switch">ยังไม่มีบัญชี? <button type="button" class="link" id="goSignup">สมัครสมาชิก / Sign up</button></div>
+  <div class="switch"><span data-i18n="noAccount">ยังไม่มีบัญชี?</span> <button type="button" class="link" id="goSignup" data-i18n="goSignup">สมัครสมาชิก</button></div>
   <details id="apiBox">
-    <summary>ตั้งค่า API URL (สำหรับผู้ดูแลระบบ)</summary>
-    <label for="inApi">Apps Script Web App URL</label>
+    <summary data-i18n="apiSummary">ตั้งค่า API URL (สำหรับผู้ดูแลระบบ)</summary>
+    <label for="inApi" data-i18n="apiLabel">Apps Script Web App URL</label>
     <input id="inApi" placeholder="https://script.google.com/macros/s/.../exec">
-    <button class="btn-sec" type="button" id="btnSaveApi" style="margin-top:8px">บันทึก URL</button>
+    <button class="btn-sec" type="button" id="btnSaveApi" style="margin-top:8px" data-i18n="btnSaveApi">บันทึก URL</button>
   </details>
 </div>
 
 <div class="box hidden" id="signupBox">
-  <h1>สมัครสมาชิก</h1>
-  <div class="sub">Sign up / Đăng ký</div>
+  <div class="brand-header">
+    <div class="brand-logo-wrap">
+      <img src="shared/assets/Logo_KSP_Vietnam_Transparent.png" alt="KSP Vietnam">
+    </div>
+    <h1 data-i18n="signupTitle">สมัครสมาชิก</h1>
+    <div class="sub" data-i18n="signupSub">สร้างบัญชีใหม่สำหรับใช้งาน KSP Web Apps</div>
+  </div>
   <form id="signupForm" autocomplete="on">
-    <label for="suName">Full name</label>
+    <label for="suName" data-i18n="lblFullName">ชื่อ-นามสกุล (Full name)</label>
     <input id="suName" name="name" autocomplete="name" maxlength="80" required>
-    <label for="suUser">Username (a-z, 0-9, . _ - ความยาว 3-30)</label>
+    <label for="suUser" data-i18n="lblSuUser">ชื่อผู้ใช้ (a-z, 0-9, . _ - ความยาว 3-30)</label>
     <input id="suUser" name="username" autocomplete="username" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" required>
-    <label for="suEmail">Email</label>
+    <label for="suEmail" data-i18n="lblEmail">อีเมล (Email)</label>
     <input id="suEmail" name="email" type="email" autocomplete="email" maxlength="100" required>
-    <label for="suPass">Password (อย่างน้อย 8 ตัวอักษร)</label>
+    <label for="suPass" data-i18n="lblSuPass">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label>
     <input id="suPass" name="password" type="password" autocomplete="new-password" minlength="8" required>
-    <label for="suPass2">Confirm password</label>
+    <label for="suPass2" data-i18n="lblSuPass2">ยืนยันรหัสผ่าน (Confirm password)</label>
     <input id="suPass2" type="password" autocomplete="new-password" minlength="8" required>
-    <button class="btn-primary" id="btnSignup" type="submit">สมัครสมาชิก / Sign up</button>
+    <button class="btn-primary" id="btnSignup" type="submit" data-i18n="btnSignup">สมัครสมาชิก</button>
     <div class="msg" id="signupMsg"></div>
   </form>
-  <div class="switch">มีบัญชีแล้ว? <button type="button" class="link" id="goLogin">กลับไปเข้าสู่ระบบ</button></div>
+  <div class="switch"><span data-i18n="hasAccount">มีบัญชีแล้ว?</span> <button type="button" class="link" id="goLogin" data-i18n="goLogin">กลับไปเข้าสู่ระบบ</button></div>
 </div>
 
 <div class="box wide hidden" id="portalBox">
   <div class="row">
-    <div>
-      <h1>KSP Web Apps Portal</h1>
-      <div class="who" id="whoLine"></div>
+    <div class="portal-brand">
+      <div class="portal-logo-wrap">
+        <img src="shared/assets/Logo_KSP_Vietnam_Transparent.png" alt="KSP Vietnam">
+      </div>
+      <div>
+        <h1 data-i18n="portalTitle">KSP Web Apps Portal</h1>
+        <div class="who" id="whoLine"></div>
+      </div>
     </div>
-    <button class="btn-sec" id="btnLogout">Logout</button>
+    <button class="btn-sec" id="btnLogout" data-i18n="btnLogout">ออกจากระบบ</button>
   </div>
   <div class="cards" id="appCards"></div>
 </div>
@@ -92,52 +175,338 @@
 <script src="shared/config.js"></script>
 <script src="shared/auth.js"></script>
 <script>
+const LANG_KEY = 'ksp_portal_lang_v1';
+const LANGS = [
+  { code: 'th', short: 'ไทย',  name: 'ไทย (TH)' },
+  { code: 'en', short: 'EN',   name: 'English (EN)' },
+  { code: 'vi', short: 'VI',   name: 'Tiếng Việt (VI)' },
+  { code: 'zh', short: '中文', name: '中文 (ZH)' }
+];
+
+const I18N = {
+  th: {
+    loginTitle: 'KSP Web Apps',
+    loginSub: 'เข้าสู่ระบบเพื่อใช้งานแอพพลิเคชันภายใน',
+    lblUser: 'ชื่อผู้ใช้ (Username)',
+    lblPass: 'รหัสผ่าน (Password)',
+    btnLogin: 'เข้าสู่ระบบ',
+    noAccount: 'ยังไม่มีบัญชี?',
+    goSignup: 'สมัครสมาชิก',
+    apiSummary: 'ตั้งค่า API URL (สำหรับผู้ดูแลระบบ)',
+    apiLabel: 'Apps Script Web App URL',
+    btnSaveApi: 'บันทึก URL',
+    signupTitle: 'สมัครสมาชิก',
+    signupSub: 'สร้างบัญชีใหม่สำหรับใช้งาน KSP Web Apps',
+    lblFullName: 'ชื่อ-นามสกุล (Full name)',
+    lblSuUser: 'ชื่อผู้ใช้ (a-z, 0-9, . _ - ความยาว 3-30)',
+    lblEmail: 'อีเมล (Email)',
+    lblSuPass: 'รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)',
+    lblSuPass2: 'ยืนยันรหัสผ่าน (Confirm password)',
+    btnSignup: 'สมัครสมาชิก',
+    hasAccount: 'มีบัญชีแล้ว?',
+    goLogin: 'กลับไปเข้าสู่ระบบ',
+    portalTitle: 'KSP Web Apps Portal',
+    btnLogout: 'ออกจากระบบ',
+    noApps: 'บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานแอพใดๆ',
+    adminTitle: 'User Admin',
+    adminDesc: 'อนุมัติผู้สมัคร / จัดการสิทธิ์รายแอพ / ดูประวัติการใช้งาน',
+    apiMissingInit: 'ยังไม่ได้ตั้งค่า API URL — ใส่ URL ด้านล่าง หรือแก้ shared/config.js',
+    apiMissing: 'ยังไม่ได้ตั้งค่า API URL',
+    apiSaved: 'บันทึก API URL แล้ว',
+    loginFail: 'เข้าสู่ระบบไม่สำเร็จ',
+    netErr: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต / API URL',
+    passMismatch: 'Password ทั้งสองช่องไม่ตรงกัน',
+    signupFail: 'สมัครสมาชิกไม่สำเร็จ',
+    signupOk: 'สมัครสำเร็จ! กรุณารอผู้ดูแลระบบอนุมัติบัญชีก่อนเข้าใช้งาน',
+    apps: {
+      panel: 'ออกแบบตู้ควบคุมพัดลม / BOM / Item Code / พิมพ์แบบ PDF',
+      order_request: 'แจ้งความต้องการงาน / ออกแบบ / ประเมินราคา (FEED, FARM, FOOD, SPECIAL, CO) พร้อมแนบรูปและเอกสาร',
+      engineering_desk: 'บอร์ดรับช่วงต่องานออกแบบ / ประเมินราคา / วิศวกรรม (FEED, FARM, FOOD, SPECIAL, CO) พร้อมบันทึก BOQ และแนบไฟล์ส่งมอบ',
+      purchasing_desk: 'ตรวจสอบและยืนยันราคาวัสดุ/อุปกรณ์ (ERP & NEW Items) จากทีมวิศวกรรม พร้อมแนบใบเสนอราคาซัพพลายเออร์',
+      master_plan: 'วางแผนผลิต ติดตามสถานะโปรเจกต์ สต็อก PO / PR / Job และรายการของขาด (Shortage) พร้อมนำเข้าไฟล์ ERP CSV อัตโนมัติ'
+    },
+    err: {
+      INVALID_CREDENTIALS: 'Username หรือ Password ไม่ถูกต้อง',
+      LOCKED: 'บัญชีถูกล็อกชั่วคราว (ใส่รหัสผิดหลายครั้ง) กรุณารอ 15 นาที',
+      FORBIDDEN: 'บัญชีนี้ไม่มีสิทธิ์ใช้งานแอพนี้',
+      PENDING: 'บัญชียังรอผู้ดูแลระบบอนุมัติ กรุณาติดต่อแอดมิน',
+      INVALID_NAME: 'กรุณากรอกชื่อ-นามสกุลให้ถูกต้อง',
+      INVALID_USERNAME: 'Username ใช้ได้เฉพาะ a-z, 0-9, . _ - ความยาว 3-30 ตัว',
+      WEAK_PASSWORD: 'Password ต้องมีอย่างน้อย 8 ตัวอักษร',
+      INVALID_EMAIL: 'รูปแบบ Email ไม่ถูกต้อง',
+      USERNAME_TAKEN: 'Username นี้ถูกใช้แล้ว',
+      EMAIL_TAKEN: 'Email นี้ถูกใช้สมัครแล้ว',
+      TOO_MANY: 'มีการสมัครมากเกินไป กรุณาลองใหม่ภายหลัง'
+    }
+  },
+  en: {
+    loginTitle: 'KSP Web Apps',
+    loginSub: 'Sign in to access internal web applications',
+    lblUser: 'Username',
+    lblPass: 'Password',
+    btnLogin: 'Sign in',
+    noAccount: "Don't have an account?",
+    goSignup: 'Sign up',
+    apiSummary: 'API URL Settings (Admin)',
+    apiLabel: 'Apps Script Web App URL',
+    btnSaveApi: 'Save URL',
+    signupTitle: 'Create Account',
+    signupSub: 'Sign up for a new KSP Web Apps account',
+    lblFullName: 'Full name',
+    lblSuUser: 'Username (a-z, 0-9, . _ -, 3-30 chars)',
+    lblEmail: 'Email',
+    lblSuPass: 'Password (min. 8 characters)',
+    lblSuPass2: 'Confirm password',
+    btnSignup: 'Sign up',
+    hasAccount: 'Already have an account?',
+    goLogin: 'Back to Sign in',
+    portalTitle: 'KSP Web Apps Portal',
+    btnLogout: 'Logout',
+    noApps: 'No applications have been assigned to this account yet.',
+    adminTitle: 'User Admin',
+    adminDesc: 'Approve users / Manage per-app permissions / View access logs',
+    apiMissingInit: 'API URL not configured — enter URL below or update shared/config.js',
+    apiMissing: 'API URL is not configured',
+    apiSaved: 'API URL saved',
+    loginFail: 'Sign in failed',
+    netErr: 'Cannot connect to server. Please check your internet or API URL.',
+    passMismatch: 'Passwords do not match',
+    signupFail: 'Sign up failed',
+    signupOk: 'Registration submitted! Please wait for admin approval before signing in.',
+    apps: {
+      panel: 'Fan control panel design / BOM / Item Code / PDF export',
+      order_request: 'Submit work, design, or quotation requests (FEED, FARM, FOOD, SPECIAL, CO) with photos & files',
+      engineering_desk: 'Engineering & quotation work desk (FEED, FARM, FOOD, SPECIAL, CO) with BOQ and deliverables',
+      purchasing_desk: 'Review & confirm material/equipment prices (ERP & NEW Items) with supplier quotations',
+      master_plan: 'Production master plan, project schedule, stock, PO / PR / Job & shortage tracking with ERP CSV import'
+    },
+    err: {
+      INVALID_CREDENTIALS: 'Incorrect username or password',
+      LOCKED: 'Account temporarily locked due to failed attempts. Please wait 15 minutes.',
+      FORBIDDEN: 'This account does not have permission to use this app.',
+      PENDING: 'Account is pending admin approval. Please contact administrator.',
+      INVALID_NAME: 'Please enter a valid full name',
+      INVALID_USERNAME: 'Username must be 3-30 chars (a-z, 0-9, . _ -)',
+      WEAK_PASSWORD: 'Password must be at least 8 characters',
+      INVALID_EMAIL: 'Invalid email address format',
+      USERNAME_TAKEN: 'This username is already taken',
+      EMAIL_TAKEN: 'This email is already registered',
+      TOO_MANY: 'Too many requests. Please try again later.'
+    }
+  },
+  vi: {
+    loginTitle: 'KSP Web Apps',
+    loginSub: 'Đăng nhập để sử dụng các ứng dụng nội bộ',
+    lblUser: 'Tên đăng nhập (Username)',
+    lblPass: 'Mật khẩu (Password)',
+    btnLogin: 'Đăng nhập',
+    noAccount: 'Chưa có tài khoản?',
+    goSignup: 'Đăng ký',
+    apiSummary: 'Cài đặt API URL (Quản trị viên)',
+    apiLabel: 'Apps Script Web App URL',
+    btnSaveApi: 'Lưu URL',
+    signupTitle: 'Đăng ký tài khoản',
+    signupSub: 'Tạo tài khoản mới cho KSP Web Apps',
+    lblFullName: 'Họ và tên (Full name)',
+    lblSuUser: 'Tên đăng nhập (a-z, 0-9, . _ -, 3-30 ký tự)',
+    lblEmail: 'Email',
+    lblSuPass: 'Mật khẩu (ít nhất 8 ký tự)',
+    lblSuPass2: 'Xác nhận mật khẩu',
+    btnSignup: 'Đăng ký',
+    hasAccount: 'Đã có tài khoản?',
+    goLogin: 'Quay lại đăng nhập',
+    portalTitle: 'KSP Web Apps Portal',
+    btnLogout: 'Đăng xuất',
+    noApps: 'Tài khoản này chưa được cấp quyền sử dụng ứng dụng nào.',
+    adminTitle: 'User Admin',
+    adminDesc: 'Duyệt tài khoản / Phân quyền từng ứng dụng / Xem lịch sử truy cập',
+    apiMissingInit: 'Chưa cấu hình API URL — nhập URL bên dưới hoặc sửa shared/config.js',
+    apiMissing: 'Chưa cấu hình API URL',
+    apiSaved: 'Đã lưu API URL',
+    loginFail: 'Đăng nhập thất bại',
+    netErr: 'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng / API URL.',
+    passMismatch: 'Mật khẩu xác nhận không khớp',
+    signupFail: 'Đăng ký thất bại',
+    signupOk: 'Đăng ký thành công! Vui lòng chờ quản trị viên duyệt trước khi đăng nhập.',
+    apps: {
+      panel: 'Thiết kế tủ điều khiển quạt / BOM / Mã vật tư / Xuất PDF',
+      order_request: 'Gửi yêu cầu công việc / thiết kế / báo giá (FEED, FARM, FOOD, SPECIAL, CO) kèm ảnh và tài liệu',
+      engineering_desk: 'Bảng tiếp nhận thiết kế / báo giá / kỹ thuật (FEED, FARM, FOOD, SPECIAL, CO) kèm BOQ và bàn giao',
+      purchasing_desk: 'Kiểm tra và xác nhận giá vật tư/thiết bị (ERP & NEW Items) kèm báo giá nhà cung cấp',
+      master_plan: 'Kế hoạch sản xuất, tiến độ dự án, tồn kho, PO / PR / Job & vật tư thiếu (Shortage) từ ERP CSV'
+    },
+    err: {
+      INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu',
+      LOCKED: 'Tài khoản bị khóa tạm thời do nhập sai nhiều lần. Vui lòng chờ 15 phút.',
+      FORBIDDEN: 'Tài khoản không có quyền truy cập ứng dụng này',
+      PENDING: 'Tài khoản đang chờ quản trị viên phê duyệt',
+      INVALID_NAME: 'Vui lòng nhập họ tên hợp lệ',
+      INVALID_USERNAME: 'Tên đăng nhập chỉ gồm a-z, 0-9, . _ - (3-30 ký tự)',
+      WEAK_PASSWORD: 'Mật khẩu phải có ít nhất 8 ký tự',
+      INVALID_EMAIL: 'Định dạng Email không hợp lệ',
+      USERNAME_TAKEN: 'Tên đăng nhập này đã được sử dụng',
+      EMAIL_TAKEN: 'Email này đã được đăng ký',
+      TOO_MANY: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.'
+    }
+  },
+  zh: {
+    loginTitle: 'KSP Web Apps',
+    loginSub: '登录以使用内部网页应用',
+    lblUser: '用户名 (Username)',
+    lblPass: '密码 (Password)',
+    btnLogin: '登录',
+    noAccount: '还没有账号？',
+    goSignup: '注册账号',
+    apiSummary: 'API URL 设置（管理员）',
+    apiLabel: 'Apps Script Web App URL',
+    btnSaveApi: '保存 URL',
+    signupTitle: '注册账号',
+    signupSub: '创建新的 KSP Web Apps 账号',
+    lblFullName: '姓名 (Full name)',
+    lblSuUser: '用户名 (a-z, 0-9, . _ -, 3-30位)',
+    lblEmail: '电子邮箱 (Email)',
+    lblSuPass: '密码（至少 8 个字符）',
+    lblSuPass2: '确认密码',
+    btnSignup: '注册',
+    hasAccount: '已有账号？',
+    goLogin: '返回登录',
+    portalTitle: 'KSP Web Apps Portal',
+    btnLogout: '退出登录',
+    noApps: '此账号尚未分配任何应用权限。',
+    adminTitle: 'User Admin',
+    adminDesc: '审批用户 / 管理各应用权限 / 查看访问日志',
+    apiMissingInit: '尚未设置 API URL — 请在下方输入或修改 shared/config.js',
+    apiMissing: '尚未设置 API URL',
+    apiSaved: '已保存 API URL',
+    loginFail: '登录失败',
+    netErr: '无法连接服务器，请检查网络或 API URL。',
+    passMismatch: '两次输入的密码不一致',
+    signupFail: '注册失败',
+    signupOk: '注册成功！请等待管理员审批后再登录。',
+    apps: {
+      panel: '风机控制柜设计 / BOM / 物料编码 / 导出 PDF',
+      order_request: '提交工作、设计或报价需求 (FEED, FARM, FOOD, SPECIAL, CO) 及附件',
+      engineering_desk: '工程与报价工作台 (FEED, FARM, FOOD, SPECIAL, CO)，支持 BOQ 与交付文件',
+      purchasing_desk: '核对并确认物料/设备价格 (ERP & NEW Items) 及供应商报价单',
+      master_plan: '生产主计划、项目交付进度、库存、PO / PR / Job 及缺料 (Shortage) 跟踪'
+    },
+    err: {
+      INVALID_CREDENTIALS: '用户名或密码不正确',
+      LOCKED: '多次输错密码，账号已暂时锁定，请 15 分钟后重试',
+      FORBIDDEN: '此账号无权使用该应用',
+      PENDING: '账号正在等待管理员审批，请联系管理员',
+      INVALID_NAME: '请输入有效的姓名',
+      INVALID_USERNAME: '用户名仅支持 a-z, 0-9, . _ -，长度 3-30 位',
+      WEAK_PASSWORD: '密码至少需要 8 个字符',
+      INVALID_EMAIL: '邮箱格式不正确',
+      USERNAME_TAKEN: '该用户名已被使用',
+      EMAIL_TAKEN: '该邮箱已被注册',
+      TOO_MANY: '请求过于频繁，请稍后再试'
+    }
+  }
+};
+
 const APPS = [
-  { id: 'panel', name: 'KSP Panel Report Studio', desc: 'ออกแบบตู้ควบคุมพัดลม / BOM / Item Code / พิมพ์แบบ PDF', href: 'Panel/KSP_Panel_Report_Studio/KSP_Panel_Report_Studio.html' },
-  { id: 'order_request', name: 'KSP Order Request Studio', desc: 'แจ้งความต้องการงาน / ออกแบบ / ประเมินราคา (FEED, FARM, FOOD, SPECIAL, CO) พร้อมแนบรูปและเอกสาร', href: 'Order_Request/KSP_Order_Request_Studio/KSP_Order_Request_Studio.html' },
-  { id: 'engineering_desk', name: 'KSP Engineering Work Desk', desc: 'บอร์ดรับช่วงต่องานออกแบบ / ประเมินราคา / วิศวกรรม (FEED, FARM, FOOD, SPECIAL, CO) พร้อมบันทึก BOQ และแนบไฟล์ส่งมอบ', href: 'Engineering_Desk/KSP_Engineering_Desk/KSP_Engineering_Desk.html' },
-  { id: 'purchasing_desk', name: 'KSP Purchasing Price Desk', desc: 'ตรวจสอบและยืนยันราคาวัสดุ/อุปกรณ์ (ERP & NEW Items) จากทีมวิศวกรรม พร้อมแนบใบเสนอราคาซัพพลายเออร์', href: 'Purchasing_Desk/KSP_Purchasing_Desk/KSP_Purchasing_Desk.html' },
-  { id: 'master_plan', name: 'KSP Master Plan', desc: 'วางแผนผลิต ติดตามสถานะโปรเจกต์ สต็อก PO / PR / Job และรายการของขาด (Shortage) พร้อมนำเข้าไฟล์ ERP CSV อัตโนมัติ', href: 'Master_Plan/KSP_Master_Plan/KSP_Master_Plan.html' }
+  { id: 'panel', name: 'KSP Panel Report Studio', href: 'Panel/KSP_Panel_Report_Studio/KSP_Panel_Report_Studio.html' },
+  { id: 'order_request', name: 'KSP Order Request Studio', href: 'Order_Request/KSP_Order_Request_Studio/KSP_Order_Request_Studio.html' },
+  { id: 'engineering_desk', name: 'KSP Engineering Work Desk', href: 'Engineering_Desk/KSP_Engineering_Desk/KSP_Engineering_Desk.html' },
+  { id: 'purchasing_desk', name: 'KSP Purchasing Price Desk', href: 'Purchasing_Desk/KSP_Purchasing_Desk/KSP_Purchasing_Desk.html' },
+  { id: 'master_plan', name: 'KSP Master Plan', href: 'Master_Plan/KSP_Master_Plan/KSP_Master_Plan.html' }
 ];
 
 const $ = id => document.getElementById(id);
-const ERR = {
-  INVALID_CREDENTIALS: 'Username หรือ Password ไม่ถูกต้อง',
-  LOCKED: 'บัญชีถูกล็อกชั่วคราว (ใส่รหัสผิดหลายครั้ง) กรุณารอ 15 นาที',
-  FORBIDDEN: 'บัญชีนี้ไม่มีสิทธิ์ใช้งานแอพนี้',
-  PENDING: 'บัญชียังรอผู้ดูแลระบบอนุมัติ กรุณาติดต่อแอดมิน',
-  INVALID_NAME: 'กรุณากรอกชื่อ-นามสกุลให้ถูกต้อง',
-  INVALID_USERNAME: 'Username ใช้ได้เฉพาะ a-z, 0-9, . _ - ความยาว 3-30 ตัว',
-  WEAK_PASSWORD: 'Password ต้องมีอย่างน้อย 8 ตัวอักษร',
-  INVALID_EMAIL: 'รูปแบบ Email ไม่ถูกต้อง',
-  USERNAME_TAKEN: 'Username นี้ถูกใช้แล้ว',
-  EMAIL_TAKEN: 'Email นี้ถูกใช้สมัครแล้ว',
-  TOO_MANY: 'มีการสมัครมากเกินไป กรุณาลองใหม่ภายหลัง'
-};
+let curLang = (() => {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    return I18N[saved] ? saved : 'th';
+  } catch (e) { return 'th'; }
+})();
+const t = key => (I18N[curLang] && I18N[curLang][key]) || I18N.th[key] || key;
+const tErr = code => (I18N[curLang] && I18N[curLang].err && I18N[curLang].err[code]) || I18N.th.err[code];
+
+function getFlagSvg(code) {
+  return (window.KSPTheme && window.KSPTheme.flags && window.KSPTheme.flags[code]) || '';
+}
+
+function renderLangDropdown() {
+  const info = LANGS.find(l => l.code === curLang) || LANGS[0];
+  $('langToggleFlag').innerHTML = getFlagSvg(info.code);
+  $('langToggleLabel').textContent = info.short;
+  $('langMenu').innerHTML = LANGS.map(l => `
+    <button type="button" class="lang-opt${l.code === curLang ? ' active' : ''}" data-set-lang="${l.code}" role="option" aria-selected="${l.code === curLang}">
+      ${getFlagSvg(l.code)}
+      <span>${l.name}</span>
+      <span class="ck">${l.code === curLang ? '✓' : ''}</span>
+    </button>
+  `).join('');
+}
+
+function applyLang(code) {
+  curLang = I18N[code] ? code : 'th';
+  try { localStorage.setItem(LANG_KEY, curLang); } catch (e) {}
+  document.documentElement.lang = curLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  renderLangDropdown();
+  const s = KSPAuth.getSession();
+  if (s && !$('portalBox').classList.contains('hidden')) showPortal(s);
+}
+
+$('btnLangToggle').addEventListener('click', ev => {
+  ev.stopPropagation();
+  const open = $('langDd').classList.toggle('open');
+  $('btnLangToggle').setAttribute('aria-expanded', String(open));
+});
+
+$('langMenu').addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-set-lang]');
+  if (!btn) return;
+  applyLang(btn.dataset.setLang);
+  $('langDd').classList.remove('open');
+  $('btnLangToggle').setAttribute('aria-expanded', 'false');
+});
+
+document.addEventListener('click', ev => {
+  if (!ev.target.closest('#langDd')) {
+    $('langDd').classList.remove('open');
+    $('btnLangToggle').setAttribute('aria-expanded', 'false');
+  }
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') {
+    $('langDd').classList.remove('open');
+    $('btnLangToggle').setAttribute('aria-expanded', 'false');
+  }
+});
 
 function showPortal(session) {
   $('loginBox').classList.add('hidden');
+  $('signupBox').classList.add('hidden');
   $('portalBox').classList.remove('hidden');
   const u = session.user;
   $('whoLine').innerHTML = `<b>${esc(u.full_name)}</b> (${esc(u.username)}) <span class="badge">${esc(u.role)}</span> <span class="badge">${esc(u.branch || '-')}</span>`;
   const apps = APPS.filter(a => KSPAuth.canUse(session, a.id));
+  const appDescs = I18N[curLang].apps || I18N.th.apps;
   $('appCards').innerHTML = apps.length
-    ? apps.map(a => `<a class="card" href="${a.href}"><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></a>`).join('')
-    : '<p style="color:#94a3b8">บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานแอพใดๆ</p>';
+    ? apps.map(a => `<a class="card" href="${a.href}"><h3>${esc(a.name)}</h3><p>${esc(appDescs[a.id] || '')}</p></a>`).join('')
+    : `<p style="color:#94a3b8">${esc(t('noApps'))}</p>`;
 
   if ((u.perms || []).includes('user_admin')) {
-  $('appCards').insertAdjacentHTML('beforeend',
-    '<a class="card" href="admin.html"><h3>User Admin</h3><p>อนุมัติผู้สมัคร / จัดการสิทธิ์ / ดูประวัติการใช้งาน</p></a>');
-}  
+    $('appCards').insertAdjacentHTML('beforeend',
+      `<a class="card" href="admin.html"><h3>${esc(t('adminTitle'))}</h3><p>${esc(t('adminDesc'))}</p></a>`);
+  }
 }
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 function init() {
+  applyLang(curLang);
   $('inApi').value = KSPAuth.apiUrl();
   if (!KSPAuth.apiUrl()) {
     $('apiBox').open = true;
-    $('loginMsg').textContent = 'ยังไม่ได้ตั้งค่า API URL — ใส่ URL ด้านล่าง หรือแก้ shared/config.js';
+    $('loginMsg').textContent = t('apiMissingInit');
   }
   const s = KSPAuth.getSession();
   if (s) showPortal(s);
@@ -147,24 +516,24 @@ $('btnSaveApi').onclick = () => {
   const v = $('inApi').value.trim();
   if (v) localStorage.setItem('ksp_api_url', v); else localStorage.removeItem('ksp_api_url');
   $('loginMsg').style.color = '#22c55e';
-  $('loginMsg').textContent = 'บันทึก API URL แล้ว';
+  $('loginMsg').textContent = t('apiSaved');
 };
 
 $('loginForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const msg = $('loginMsg'); msg.style.color = '#ef4444'; msg.textContent = '';
-  if (!KSPAuth.apiUrl()) { msg.textContent = 'ยังไม่ได้ตั้งค่า API URL'; return; }
+  if (!KSPAuth.apiUrl()) { msg.textContent = t('apiMissing'); return; }
   $('btnLogin').disabled = true;
   try {
     const res = await KSPAuth.login($('inUser').value, $('inPass').value);
-    if (!res.ok) { msg.textContent = ERR[res.error] || 'เข้าสู่ระบบไม่สำเร็จ'; return; }
+    if (!res.ok) { msg.textContent = tErr(res.error) || t('loginFail'); return; }
     $('inPass').value = '';
     const next = new URLSearchParams(location.search).get('next');
     const target = APPS.find(a => next && next.endsWith(a.href));
     if (target && KSPAuth.canUse(KSPAuth.getSession(), target.id)) { location.href = target.href; return; }
     showPortal(KSPAuth.getSession());
   } catch (e) {
-    msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต / API URL';
+    msg.textContent = t('netErr');
   } finally {
     $('btnLogin').disabled = false;
   }
@@ -186,8 +555,8 @@ $('goLogin').onclick = () => show('login');
 $('signupForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const msg = $('signupMsg'); msg.style.color = '#ef4444'; msg.textContent = '';
-  if (!KSPAuth.apiUrl()) { msg.textContent = 'ยังไม่ได้ตั้งค่า API URL'; return; }
-  if ($('suPass').value !== $('suPass2').value) { msg.textContent = 'Password ทั้งสองช่องไม่ตรงกัน'; return; }
+  if (!KSPAuth.apiUrl()) { msg.textContent = t('apiMissing'); return; }
+  if ($('suPass').value !== $('suPass2').value) { msg.textContent = t('passMismatch'); return; }
   $('btnSignup').disabled = true;
   try {
     const res = await KSPAuth.call('signup', {
@@ -196,13 +565,13 @@ $('signupForm').addEventListener('submit', async ev => {
       email: $('suEmail').value,
       password: $('suPass').value
     });
-    if (!res.ok) { msg.textContent = ERR[res.error] || 'สมัครสมาชิกไม่สำเร็จ'; return; }
+    if (!res.ok) { msg.textContent = tErr(res.error) || t('signupFail'); return; }
     $('signupForm').reset();
     show('login');
     const lm = $('loginMsg'); lm.style.color = '#22c55e';
-    lm.textContent = 'สมัครสำเร็จ! กรุณารอผู้ดูแลระบบอนุมัติบัญชีก่อนเข้าใช้งาน';
+    lm.textContent = t('signupOk');
   } catch (e) {
-    msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต';
+    msg.textContent = t('netErr');
   } finally {
     $('btnSignup').disabled = false;
   }

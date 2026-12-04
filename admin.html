@@ -37,6 +37,45 @@
   .bad { color:#fca5a5; } .good { color:#86efac; } .note { color:#fcd34d; }
   .mono { font-variant-numeric:tabular-nums; white-space:nowrap; }
   .acts { display:flex; gap:6px; white-space:nowrap; }
+  .app-pills { display:flex; flex-wrap:wrap; gap:5px; min-width:290px; max-width:410px; }
+  .app-pill {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:4px 9px; border-radius:999px; font-size:12px; font-weight:600;
+    border:1px solid #334155; background:rgba(30,41,59,.65); color:#94a3b8;
+    cursor:pointer; transition:all .14s ease; user-select:none; line-height:1.25;
+  }
+  .app-pill:hover { border-color:var(--accent); color:#e2e8f0; }
+  .app-pill .ck { font-size:11px; opacity:.35; }
+  .app-pill.on {
+    background:rgba(34,197,94,.18); border-color:#22c55e; color:#bbf7d0;
+    box-shadow:0 0 0 1px rgba(34,197,94,.25) inset;
+  }
+  .app-pill.on .ck { opacity:1; color:#4ade80; }
+  .app-pill.all-pill.on {
+    background:rgba(56,189,248,.22); border-color:#38bdf8; color:#e0f2fe;
+    box-shadow:0 0 0 1px rgba(56,189,248,.3) inset;
+  }
+  .app-pill.all-pill.on .ck { color:#38bdf8; }
+  tr.dirty td { background:rgba(56,189,248,.07); }
+  tr.dirty button[data-do="save"] {
+    background:#d97706; border-color:#f59e0b; color:#fff;
+    box-shadow:0 0 0 2px rgba(245,158,11,.35);
+  }
+  html[data-theme="light"] .app-pill {
+    background:#f1f5f9; border-color:#cbd5e1; color:#64748b;
+  }
+  html[data-theme="light"] .app-pill:hover { border-color:#0284c7; color:#0f172a; }
+  html[data-theme="light"] .app-pill.on {
+    background:#dcfce7; border-color:#16a34a; color:#14532d;
+    box-shadow:none;
+  }
+  html[data-theme="light"] .app-pill.on .ck { color:#16a34a; }
+  html[data-theme="light"] .app-pill.all-pill.on {
+    background:#e0f2fe; border-color:#0284c7; color:#0c4a6e;
+    box-shadow:none;
+  }
+  html[data-theme="light"] .app-pill.all-pill.on .ck { color:#0284c7; }
+  html[data-theme="light"] tr.dirty td { background:rgba(2,132,199,.07); }
   #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); padding:10px 16px; border-radius:8px; background:var(--panel2); border:1px solid var(--accent); display:none; z-index:9; }
   #toast.err { border-color:var(--red); color:#fca5a5; }
   .empty { padding:24px; text-align:center; color:var(--muted); }
@@ -68,16 +107,21 @@
       <select id="uflt"><option value="all">ทั้งหมด</option><option value="pending">รออนุมัติ</option><option value="active">ใช้งานอยู่</option></select>
       <button id="btnReloadUsers">รีเฟรช</button>
     </div>
-    <div style="margin-bottom:10px; font-size:12px; color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 12px; line-height:1.5;">
-      <b style="color:var(--accent)">รหัสแอพสำหรับช่อง "แอพที่ใช้ได้" (คั่นด้วยเครื่องหมาย ,):</b>
-      <code>panel</code> (ตู้ควบคุม),
-      <code>order_request</code> (แจ้งความต้องการงาน),
-      <code>engineering_desk</code> (ฝ่ายวิศวกรรม),
-      <code>purchasing_desk</code> (ฝ่ายจัดซื้อ — แยกสิทธิ์ยืนยันราคาและแนบใบเสนอราคาซัพพลายเออร์ได้อิสระ แม้ตั้ง Role เป็น <code>viewer</code>),
-      หรือ <code>all</code> (เข้าได้ทุกแอพ)
+    <div style="margin-bottom:10px; font-size:12px; color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:9px 12px; line-height:1.6;">
+      <b style="color:var(--accent)">วิธีอนุมัติสิทธิ์รายแอพ:</b>
+      คลิกปุ่มชื่อแอพของแต่ละคนเพื่อเปิด/ปิดสิทธิ์ (<span style="color:#4ade80;font-weight:700">✓ สีเขียว = อนุญาต</span>) หรือคลิก <b>🌐 All</b> เพื่ออนุญาตทุกแอพ แล้วกดปุ่ม <b>บันทึก</b> (หรือกด <b>อนุมัติ</b> สำหรับผู้ใช้ใหม่)<br>
+      <b style="color:var(--accent)">สาขา (Master Plan 2-Site):</b>
+      <code>HCM</code> = แก้ไขฝั่ง Binh Duong, <code>HAN</code> = แก้ไขฝั่ง Hai Duong, <code>ALL</code> หรือ Role <code>admin</code> = แก้ไขได้ทั้ง 2 สาขา, Role <code>viewer</code> = ดูอย่างเดียว (ยกเว้น <b>Purchasing</b> ที่ยืนยันราคา/แนบใบเสนอราคาได้แม้เป็น <code>viewer</code>)
     </div>
+    <datalist id="branchList">
+      <option value="HCM">Binh Duong (HCM)</option>
+      <option value="HAN">Hai Duong (HAN)</option>
+      <option value="ALL">All Sites (HCM + HAN)</option>
+      <option value="TH">Thailand</option>
+      <option value="VN">Vietnam</option>
+    </datalist>
     <div class="wrap"><table>
-      <thead><tr><th>ผู้ใช้</th><th>Email</th><th>สาขา</th><th>Role</th><th>แอพที่ใช้ได้</th><th>เปิดใช้</th><th>จัดการ</th></tr></thead>
+      <thead><tr><th>ผู้ใช้</th><th>Email</th><th>สาขา</th><th>Role</th><th>สิทธิ์เข้าใช้งานแต่ละแอพ</th><th>เปิดใช้</th><th>จัดการ</th></tr></thead>
       <tbody id="uBody"></tbody>
     </table></div>
   </section>
@@ -111,10 +155,61 @@ const ERR = {
   NETWORK: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', UNKNOWN_ACTION: 'ยังไม่ได้ Deploy API เวอร์ชันใหม่ (Apps Script)'
 };
 const ROLES = ['admin', 'engineer', 'viewer'];
+const APPS = [
+  { id: 'panel',            icon: '⚡', label: 'Panel',       tip: 'Panel Report Studio (ตู้ควบคุม)' },
+  { id: 'order_request',    icon: '📝', label: 'Order',       tip: 'Order Request (แจ้งความต้องการงาน/ขอราคา)' },
+  { id: 'engineering_desk', icon: '🛠️', label: 'Engineering', tip: 'Engineering Desk (ฝ่ายวิศวกรรม)' },
+  { id: 'purchasing_desk',  icon: '💰', label: 'Purchasing',  tip: 'Purchasing Desk (ฝ่ายจัดซื้อ)' },
+  { id: 'master_plan',      icon: '📅', label: 'Master Plan', tip: 'Master Plan (วางแผนผลิต 2-Site)' }
+];
+const APP_IDS = APPS.map(a => a.id);
 let USERS = [], LOGS = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isOn = v => v === true || String(v).trim().toUpperCase() === 'TRUE';
+
+function parseAllowedApps(raw) {
+  const tokens = String(raw || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const isAll = tokens.includes('all') || tokens.includes('*');
+  const known = new Set(isAll ? APP_IDS : tokens.filter(t => APP_IDS.includes(t)));
+  const extra = tokens.filter(t => t !== 'all' && t !== '*' && !APP_IDS.includes(t));
+  return { isAll, known, extra };
+}
+
+function renderAppPills(raw) {
+  const { isAll, known, extra } = parseAllowedApps(raw);
+  const allOn = isAll || (APP_IDS.every(id => known.has(id)) && extra.length === 0);
+  const allBtn = `<button type="button" class="app-pill all-pill${allOn ? ' on' : ''}" data-app="all" title="อนุญาตเข้าใช้งานได้ทุกแอพ"><span class="ck">${allOn ? '✓' : '○'}</span>🌐 All</button>`;
+  const appBtns = APPS.map(a => {
+    const on = allOn || known.has(a.id);
+    return `<button type="button" class="app-pill${on ? ' on' : ''}" data-app="${a.id}" title="${esc(a.tip)}"><span class="ck">${on ? '✓' : '○'}</span>${a.icon} ${a.label}</button>`;
+  }).join('');
+  return `<div class="app-pills" data-extra="${esc(extra.join(','))}">${allBtn}${appBtns}</div>`;
+}
+
+function getAllowedAppsFromRow(tr) {
+  const wrap = tr.querySelector('.app-pills');
+  const allBtn = wrap.querySelector('[data-app="all"]');
+  const extra = (wrap.dataset.extra || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (allBtn && allBtn.classList.contains('on')) return 'all';
+  const selected = APP_IDS.filter(id => {
+    const b = wrap.querySelector(`[data-app="${id}"]`);
+    return b && b.classList.contains('on');
+  });
+  return selected.concat(extra).join(',');
+}
+
+function setPillState(btn, on) {
+  btn.classList.toggle('on', on);
+  const ck = btn.querySelector('.ck');
+  if (ck) ck.textContent = on ? '✓' : '○';
+}
+
+function markRowDirty(tr) {
+  tr.classList.add('dirty');
+  const saveBtn = tr.querySelector('button[data-do="save"]');
+  if (saveBtn) saveBtn.textContent = 'บันทึก *';
+}
 
 function toast(t, err) {
   const el = $('toast'); el.textContent = t; el.className = err ? 'err' : '';
@@ -150,9 +245,9 @@ function renderUsers() {
     return `<tr data-u="${esc(u.username)}" class="${on ? '' : 'pending'}">
       <td><b>${esc(u.full_name)}</b>${me ? ' <span class="tag t-on">คุณ</span>' : ''}<small>${esc(u.username)}</small></td>
       <td>${esc(u.email)}</td>
-      <td><input type="text" class="br" value="${esc(u.branch)}" maxlength="40"></td>
+      <td><input type="text" class="br" list="branchList" value="${esc(u.branch)}" maxlength="40" placeholder="HCM / HAN / ALL" style="max-width:105px"></td>
       <td><select class="rl">${ROLES.map(x => `<option${x === role ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
-      <td><input type="text" class="ap" value="${esc(u.allowed_apps)}" placeholder="panel,order_request,engineering_desk,purchasing_desk หรือ all"></td>
+      <td>${renderAppPills(u.allowed_apps)}</td>
       <td><label><input type="checkbox" class="ac"${on ? ' checked' : ''}> <span class="tag ${on ? 't-on' : 't-pend'}">${on ? 'ใช้งาน' : 'รออนุมัติ'}</span></label></td>
       <td class="acts">
         ${on ? '' : '<button class="ok" data-do="approve">อนุมัติ</button>'}
@@ -162,12 +257,56 @@ function renderUsers() {
   }).join('') : '<tr><td colspan="7" class="empty">ไม่พบผู้ใช้ตามเงื่อนไขนี้</td></tr>';
 }
 
+$('uBody').addEventListener('change', ev => {
+  const tr = ev.target.closest('tr[data-u]'); if (!tr) return;
+  markRowDirty(tr);
+  if (ev.target.classList.contains('ac')) {
+    const tag = tr.querySelector('td label .tag');
+    if (tag) {
+      const on = ev.target.checked;
+      tag.className = 'tag ' + (on ? 't-on' : 't-pend');
+      tag.textContent = on ? 'ใช้งาน' : 'รออนุมัติ';
+    }
+  }
+});
+
+$('uBody').addEventListener('input', ev => {
+  if (ev.target.classList.contains('br')) {
+    const tr = ev.target.closest('tr[data-u]'); if (tr) markRowDirty(tr);
+  }
+});
+
 $('uBody').addEventListener('click', async ev => {
+  const pill = ev.target.closest('button.app-pill');
+  if (pill) {
+    const tr = pill.closest('tr[data-u]');
+    const wrap = pill.closest('.app-pills');
+    const appId = pill.dataset.app;
+    const allBtn = wrap.querySelector('[data-app="all"]');
+    const itemBtns = APP_IDS.map(id => wrap.querySelector(`[data-app="${id}"]`)).filter(Boolean);
+
+    if (appId === 'all') {
+      const nextAll = !allBtn.classList.contains('on');
+      setPillState(allBtn, nextAll);
+      itemBtns.forEach(b => setPillState(b, nextAll));
+    } else {
+      const nextOn = !pill.classList.contains('on');
+      setPillState(pill, nextOn);
+      const everyOn = itemBtns.every(b => b.classList.contains('on')) && !(wrap.dataset.extra || '').trim();
+      setPillState(allBtn, everyOn);
+    }
+    markRowDirty(tr);
+    return;
+  }
+
   const btn = ev.target.closest('button[data-do]'); if (!btn) return;
   const tr = btn.closest('tr'), u = tr.dataset.u, act = btn.dataset.do;
   if (act === 'approve') {
     tr.querySelector('.ac').checked = true;
-    const ap = tr.querySelector('.ap'); if (!ap.value.trim()) ap.value = 'panel';
+    if (!getAllowedAppsFromRow(tr)) {
+      const defBtn = tr.querySelector('.app-pills [data-app="panel"]');
+      if (defBtn) setPillState(defBtn, true);
+    }
   }
   if (act === 'reset') {
     const pw = prompt('ตั้งรหัสผ่านใหม่ให้ ' + u + ' (อย่างน้อย 8 ตัวอักษร)');
@@ -178,7 +317,7 @@ $('uBody').addEventListener('click', async ev => {
   btn.disabled = true;
   const r = await api('updateUser', {
     username: u, role: tr.querySelector('.rl').value, branch: tr.querySelector('.br').value,
-    allowed_apps: tr.querySelector('.ap').value, active: tr.querySelector('.ac').checked
+    allowed_apps: getAllowedAppsFromRow(tr), active: tr.querySelector('.ac').checked
   });
   btn.disabled = false;
   if (r.ok) { toast(act === 'approve' ? 'อนุมัติ ' + u + ' แล้ว' : 'บันทึก ' + u + ' แล้ว'); loadUsers(); }
