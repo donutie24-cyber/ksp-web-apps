@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSP Engineering Work Desk</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../shared/theme_responsive.css">
+  <script src="../../shared/theme_responsive.js"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/auth.js"></script>
+  <script src="../../shared/data/company_profiles.js"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ==================== LEFT SIDEBAR (390px) ==================== -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <img id="uiLogo" alt="KSP Logo" class="hidden">
+          <span id="uiLogoFallback" class="brand-fallback">KSP</span>
+        </div>
+        <div>
+          <div class="brand-title" data-i18n="appTitle">KSP Engineering Work Desk</div>
+          <div class="brand-sub" data-i18n="appSub">ระบบรับช่วงต่องานออกแบบ / ประเมินราคา / วิศวกรรม</div>
+        </div>
+      </div>
+
+      <!-- 4-Language Bar -->
+      <div class="lang-bar">
+        <button type="button" class="lang-btn active" data-lang="th">🇹🇭 ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">🇬🇧 EN</button>
+        <button type="button" class="lang-btn" data-lang="vi">🇻🇳 VI</button>
+        <button type="button" class="lang-btn" data-lang="zh">🇨🇳 中文</button>
+      </div>
+
+      <!-- User Bar -->
+      <div class="user-bar" id="userBar">
+        <div class="user-info" id="userInfoText">👤 Local Mode · admin</div>
+        <div class="user-actions">
+          <button type="button" class="btn btn-xs" id="btnPortal" data-i18n="btnPortal">Portal</button>
+          <button type="button" class="btn btn-xs hidden" id="btnLogout" data-i18n="btnLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-body">
+      <!-- Card 1: Company Form & Category Queue -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard1">1. แบบฟอร์มบริษัท & คิวแยกหมวดงาน</span>
+        </div>
+        <label class="field-label" data-i18n="lblCompanyForm">Company Form (Print Header)</label>
+        <div class="seg-group" style="margin-bottom:11px">
+          <button type="button" class="seg-btn active" data-company="th">🇹🇭 KSP Thailand</button>
+          <button type="button" class="seg-btn" data-company="vn">🇻🇳 KSP Vietnam</button>
+        </div>
+
+        <label class="field-label" data-i18n="lblCatQueue">กรองคิวงานตามหมวด (Category)</label>
+        <div class="cat-nav" id="sbCatNav">
+          <button type="button" class="cat-nav-btn active" data-sb-cat="">
+            <span>🌐 <span data-i18n="catAll">ทั้งหมด (ALL)</span></span>
+            <span class="step-badge" id="cntCat_ALL">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-sb-cat="FEED">
+            <span>🌾 FEED</span>
+            <span class="step-badge" id="cntCat_FEED">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-sb-cat="FARM">
+            <span>🐔 FARM</span>
+            <span class="step-badge" id="cntCat_FARM">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-sb-cat="FOOD">
+            <span>🏭 FOOD</span>
+            <span class="step-badge" id="cntCat_FOOD">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-sb-cat="SPECIAL">
+            <span>⚡ SPECIAL</span>
+            <span class="step-badge" id="cntCat_SPECIAL">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-sb-cat="CO">
+            <span>📦 CO</span>
+            <span class="step-badge" id="cntCat_CO">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Due Date Alerts & Quick Filters -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard2">2. แจ้งเตือนกำหนดส่ง & ตัวกรองด่วน</span>
+          <button type="button" class="btn btn-xs" id="btnClearFilters" data-i18n="btnClearFilters">↺ ล้างกรอง</button>
+        </div>
+        <div class="alert-nav">
+          <button type="button" class="alert-btn alert-red" data-quick-filter="overdue">
+            <span data-i18n="qfOverdue">🔴 เลยกำหนดส่ง (Overdue)</span>
+            <span class="alert-count" id="cntOverdue">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-amber" data-quick-filter="soon">
+            <span data-i18n="qfDueSoon">🟡 ใกล้ครบกำหนด (≤ 3 วัน)</span>
+            <span class="alert-count" id="cntDueSoon">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-info" data-quick-filter="unassigned">
+            <span data-i18n="qfUnassigned">✋ ยังไม่มอบหมาย (Unassigned)</span>
+            <span class="alert-count" id="cntUnassigned">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-green" data-quick-filter="mine">
+            <span data-i18n="qfMyJobs">👤 งานของฉัน (My Jobs)</span>
+            <span class="alert-count" id="cntMyJobs">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Sync Info -->
+      <div class="sb-card">
+        <div class="sb-card-title" data-i18n="sbCard3">3. สถานะฐานข้อมูล & สิทธิ์การใช้งาน</div>
+        <div id="syncInfoBox" style="font-size:12px; color:var(--muted); line-height:1.55;"></div>
+      </div>
+    </div>
+
+    <!-- Fixed Sidebar Footer -->
+    <div class="sb-foot">
+      <button type="button" class="btn btn-amber btn-block" id="btnOpenKitManagerSidebar" data-i18n="btnOpenKitManager">
+        ⭐ จัดการชุดรายการใช้บ่อย (Item Kits)
+      </button>
+      <button type="button" class="btn btn-primary btn-block" id="btnSyncSidebar" data-i18n="btnRefresh">
+        🔄 โหลดคิวงานล่าสุด (Sync)
+      </button>
+      <div class="foot-row">
+        <button type="button" class="btn" id="btnPrintPdf" data-i18n="btnPrint">🖨️ PDF</button>
+        <button type="button" class="btn" id="btnExportCsv">📊 CSV</button>
+        <button type="button" class="btn" id="btnExportJson">📄 JSON</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== RIGHT MAIN WORKSPACE ==================== -->
+  <main class="main-area">
+    <!-- Top Metrics Toolbar -->
+    <div class="toolbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs" id="btnToggleSidebar" title="ซ่อน/แสดงแถบด้านซ้าย (Toggle Sidebar)" onclick="var sh=document.querySelector('.app-shell'); var c=sh.classList.toggle('sb-collapsed'); this.textContent=c?'▶':'◀';">◀</button>
+        <div class="metrics">
+          <span class="pill info"><span data-i18n="mTotal">งานทั้งหมด:</span> <b id="mTotal">0</b></span>
+          <span class="pill"><span data-i18n="mNew">รอรับงาน (NEW):</span> <b id="mNew">0</b></span>
+          <span class="pill"><span data-i18n="mActive">กำลังดำเนินการ:</span> <b id="mActive">0</b></span>
+          <span class="pill ok"><span data-i18n="mDone">ส่งราคา/เสร็จสิ้น:</span> <b id="mDone">0</b></span>
+          <span class="pill danger hidden" id="mDueAlertPill">⚠️ <span id="mDueAlertText">0</span></span>
+          <span class="pill ok" id="mModePill">Online</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="lastSyncTime" style="font-size:11.5px; color:var(--muted);"></span>
+        <button type="button" class="btn btn-xs" id="btnRefreshTop" data-i18n="btnRefreshShort">🔄 รีเฟรช</button>
+      </div>
+    </div>
+
+    <!-- Due Date Warning Banner (Auto-visible when overdue or due soon exist) -->
+    <div class="due-banner hidden" id="dueBanner">
+      <div class="due-banner-text" id="dueBannerText"></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs btn-danger" id="btnBannerOverdue" data-i18n="btnShowOverdue">ดูงานเลยกำหนด</button>
+        <button type="button" class="btn btn-xs btn-amber" id="btnBannerSoon" data-i18n="btnShowSoon">ดูงานใกล้ครบกำหนด</button>
+      </div>
+    </div>
+
+    <!-- Workspace View Tabs -->
+    <div class="view-tabs">
+      <button type="button" class="tab-btn active" data-view="table" data-i18n="tabTable">📋 ตารางคิวงาน (Queue Table)</button>
+      <button type="button" class="tab-btn" data-view="board" data-i18n="tabBoard">🗂️ บอร์ดคิวงาน (Kanban)</button>
+      <button type="button" class="tab-btn" data-view="preview" data-i18n="tabPreview">📄 พรีวิวใบงาน A4 (PDF)</button>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+        <label class="toggle-inline" id="wrapShowCancelled">
+          <input type="checkbox" id="chkShowCancelled">
+          <span data-i18n="chkShowCancelled">แสดงงานที่ยกเลิก (CANCELLED)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Filter Bar (Shared for Board & Table) -->
+    <div class="filter-bar" id="filterBar">
+      <input type="text" id="fSearch" class="filter-search" data-i18n-ph="phSearch" placeholder="ค้นหาเลขที่, โครงการ, ลูกค้า, BOQ/Quotation...">
+      <select id="fCategory">
+        <option value="" data-i18n="optAllCat">ทุกหมวด (All)</option>
+        <option value="FEED">FEED</option>
+        <option value="FARM">FARM</option>
+        <option value="FOOD">FOOD</option>
+        <option value="SPECIAL">SPECIAL</option>
+        <option value="CO">CO</option>
+      </select>
+      <select id="fStatus">
+        <option value="" data-i18n="optAllStatus">ทุกสถานะ (All)</option>
+        <option value="NEW">NEW</option>
+        <option value="REVIEWING">REVIEWING</option>
+        <option value="IN_PROGRESS">IN_PROGRESS</option>
+        <option value="QUOTED">QUOTED</option>
+        <option value="COMPLETED">COMPLETED</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+      <select id="fPriority">
+        <option value="" data-i18n="optAllPri">ทุกระดับความด่วน</option>
+        <option value="critical" data-i18n="priShortCritical">ด่วนมาก (Critical)</option>
+        <option value="urgent" data-i18n="priShortUrgent">ด่วน (Urgent)</option>
+        <option value="normal" data-i18n="priShortNormal">ปกติ (Normal)</option>
+      </select>
+      <select id="fAssignee">
+        <option value="" data-i18n="optAllAssignee">ผู้รับผิดชอบทั้งหมด</option>
+        <option value="__UNASSIGNED__" data-i18n="optUnassigned">ยังไม่มอบหมาย</option>
+        <option value="__MINE__" data-i18n="optMine">งานของฉัน</option>
+      </select>
+      <select id="fDue">
+        <option value="" data-i18n="optAllDue">กำหนดส่งทั้งหมด</option>
+        <option value="overdue" data-i18n="optOverdue">🔴 เลยกำหนดส่ง</option>
+        <option value="soon" data-i18n="optDueSoon">🟡 ใกล้ครบกำหนด (≤ 3 วัน)</option>
+      </select>
+      <select id="fSort">
+        <option value="due_asc" data-i18n="sortDueAsc">เรียง: กำหนดส่งใกล้สุด</option>
+        <option value="newest" data-i18n="sortNewest">เรียง: แจ้งล่าสุด</option>
+        <option value="priority" data-i18n="sortPriority">เรียง: ความเร่งด่วน</option>
+        <option value="updated" data-i18n="sortUpdated">เรียง: อัปเดตล่าสุด</option>
+      </select>
+    </div>
+
+    <!-- Scrollable Workspace Content -->
+    <div class="workspace-scroll" id="workspaceScroll">
+
+      <!-- ================= VIEW 1: QUEUE TABLE (DEFAULT) ================= -->
+      <div id="viewTable">
+        <div class="section-card">
+          <div class="items-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thReqNo">Request No.</th>
+                  <th data-i18n="thCat">หมวด</th>
+                  <th data-i18n="thProjCust">โครงการ / ลูกค้า</th>
+                  <th data-i18n="thRequester">ผู้แจ้ง</th>
+                  <th data-i18n="thDue">กำหนดส่ง</th>
+                  <th data-i18n="thPriority">ความเร่งด่วน</th>
+                  <th data-i18n="thStatus">สถานะ</th>
+                  <th data-i18n="thAssigned">ผู้รับผิดชอบ</th>
+                  <th data-i18n="thProgress">ความคืบหน้า</th>
+                  <th data-i18n="thBoqQuote">BOQ / Quote</th>
+                  <th data-i18n="thAction">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= VIEW 2: KANBAN BOARD ================= -->
+      <div id="viewBoard" class="kanban-wrap hidden"></div>
+
+      <!-- ================= VIEW 3: A4 WORK ORDER PREVIEW ================= -->
+      <div id="viewPreview" class="hidden">
+        <div class="pdf-sheet" id="pdfSheet"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Job Detail & Engineering Work Desk Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-box modal-xl">
+    <div class="modal-head">
+      <div id="modalTitle" class="modal-title-wrap"></div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-xs" id="btnModalPreviewTop" data-i18n="btnModalPreview">📄 พรีวิว A4 / พิมพ์</button>
+        <button type="button" class="btn btn-xs" id="btnCloseModal" data-i18n="btnClose">✕ ปิด</button>
+      </div>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Frequent Item Kits Manager / Builder Modal -->
+<div class="modal-backdrop" id="kitModal" style="z-index: 6000;">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <span>⭐</span>
+        <span data-i18n="kitModalTitle">ชุดรายการใช้บ่อย (Shared Frequent Item Kits)</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-xs btn-primary" id="btnKitNew" data-i18n="btnKitNew">+ สร้างชุดรายการใหม่</button>
+        <button type="button" class="btn btn-xs" id="btnCloseKitModal" data-i18n="btnClose">✕ ปิด</button>
+      </div>
+    </div>
+    <div id="kitModalBody"></div>
+  </div>
+</div>
+
+<!-- Datalist for Assignee suggestions -->
+<datalist id="assigneeDatalist"></datalist>
+
+<!-- Floating ERP Item Code Autocomplete Menu -->
+<div class="erp-ac-menu hidden" id="erpAcMenu"></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+
+# Local ERP/AI Server & secrets (never commit to GitHub)
+local_api/
+
+# Never commit real ERP / Master Plan / cost / internal reference files to GitHub
+KSP Master Plan/
+Form Request/
+code_google_app_script/
+KSP_Farm_Layout_BOQ_Studio/
+shared/backend/
+shared/data/*.csv
+Master_Plan/KSP_Master_Plan/data/default_snapshot.js
+*.xlsx
+*.xls
+*.db
+*.md
+.env

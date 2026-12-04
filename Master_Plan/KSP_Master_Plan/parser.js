@@ -1,0 +1,379 @@
+// Fast in-browser ERP CSV Parser & IndexedDB Cache for KSP Master Plan
+// Strictly strips all ERP cost columns (Plan_Cost, Actual_Cost, unit_cost_vnd).
+(function () {
+  var SHOW_STATUSES = { active: 1, inactive: 1 };
+  var JOB_INCLUDE = { release: 1, released: 1, firm: 1 };
+
+  function key(v) { return String(v === null || v === undefined ? '' : v).trim().toLowerCase(); }
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var n = parseFloat(String(v === null || v === undefined ? '' : v).replace(/,/g, '').trim());
+    return isFinite(n) ? n : 0;
+  }
+  function rnd(n) { return Math.round(n * 1000) / 1000; }
+  function shortDate(s) {
+    return String(s || '').trim().replace(/\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?$/i, '');
+  }
+  function statusTokens(s) {
+    var t = String(s || '').replace(/[()]/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    return t.length ? t : ['(blank)'];
+  }
+  function category(code, source) {
+    if (String(source || '').trim().toLowerCase() === 'manufactured') return 1;
+    var c = String(code || '').trim();
+    if (!/^\d/.test(c)) return 5;
+    var tail = c.replace(/^\d+/, '');
+    if (!tail) return 2;
+    if (/nb$/i.test(tail)) return 4;
+    if (/^i/i.test(tail)) return 3;
+    return 5;
+  }
+
+  // RFC-4180 streaming CSV parser (handles quoted commas, escaped quotes, CRLF/LF, BOM)
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    var i = 0, len = text.length;
+    while (i < len) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < len && text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQuotes = false; i++; continue;
+        }
+        field += ch; i++;
+      } else {
+        if (ch === '"') { inQuotes = true; i++; }
+        else if (ch === ',') { row.push(field); field = ''; i++; }
+        else if (ch === '\r') {
+          row.push(field); field = '';
+          if (row.length > 1 || row[0] !== '') rows.push(row);
+          row = [];
+          if (i + 1 < len && text[i + 1] === '\n') i += 2; else i++;
+        } else if (ch === '\n') {
+          row.push(field); field = '';
+          if (row.length > 1 || row[0] !== '') rows.push(row);
+          row = []; i++;
+        } else { field += ch; i++; }
+      }
+    }
+    if (field !== '' || row.length > 0) {
+      row.push(field);
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+    }
+    if (!rows.length) return { h: {}, rows: [] };
+    var h = {};
+    rows[0].forEach(function (col, idx) {
+      var k = String(col || '').trim().toLowerCase().replace(/[\s/]+/g, '_');
+      if (k && !(k in h)) h[k] = idx;
+    });
+    return { h: h, rows: rows.slice(1) };
+  }
+
+  function colIdx(h, names) {
+    for (var i = 0; i < names.length; i++) {
+      var k = names[i].toLowerCase().replace(/[\s/]+/g, '_');
+      if (k in h) return h[k];
+    }
+    return -1;
+  }
+
+  function detectFileRole(filename) {
+    var n = String(filename || '').toLowerCase();
+    if (n.indexOf('project') >= 0) return 'project';
+    if (n.indexOf('itemstock') >= 0 || n.indexOf('item_stock') >= 0 || n.indexOf('stock') >= 0) return 'stock';
+    if (n.indexOf('kspitem') >= 0 || n.indexOf('ksp_item') >= 0) return 'item';
+    if (n.indexOf('ksppo') >= 0 || n.indexOf('_po') >= 0 || /^po\.csv$/.test(n)) return 'po';
+    if (n.indexOf('ksppr') >= 0 || n.indexOf('_pr') >= 0 || /^pr\.csv$/.test(n)) return 'pr';
+    if (n.indexOf('kspjob') >= 0 || n.indexOf('job') >= 0) return 'job';
+    return null;
+  }
+
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result || ''); };
+      reader.onerror = function () { reject(new Error('Failed to read ' + file.name)); };
+      reader.readAsText(file, 'UTF-8');
+    });
+  }
+
+  async function buildSnapshotFromFiles(fileMap, onProgress) {
+    if (!fileMap.project) throw new Error('Missing Z_Project_HCM.csv');
+    var prog = onProgress || function () {};
+
+    prog('1/6 Parsing Z_Project_HCM.csv ...');
+    var prjCsv = parseCSV(await readFileText(fileMap.project));
+    var h = prjCsv.h;
+    var cPrj = colIdx(h, ['project']);
+    var cDesc = colIdx(h, ['description']);
+    var cSt = colIdx(h, ['status']);
+    var cCust = colIdx(h, ['name']);
+    var cTask = colIdx(h, ['task']);
+    var cItem = colIdx(h, ['item']);
+    var cIDesc = colIdx(h, ['item_description']);
+    var cQty = colIdx(h, ['qty']);
+    var cUm = colIdx(h, ['u_m', 'u/m']);
+    var cIss = colIdx(h, ['qty_issued']);
+    if (cPrj < 0 || cItem < 0 || cQty < 0) throw new Error('Invalid Z_Project_HCM.csv headers');
+
+    var projects = [], pIndex = {}, tasks = [], taskIdx = {}, data = {};
+    var rowsOk = 0, totalRows = prjCsv.rows.length;
+
+    for (var i = 0; i < totalRows; i++) {
+      var r = prjCsv.rows[i];
+      var st = cSt >= 0 ? String(r[cSt] || '').trim() : 'Active';
+      if (!SHOW_STATUSES[st.toLowerCase()]) continue;
+      var pno = String(r[cPrj] || '').trim();
+      if (!pno) continue;
+      var pk = key(pno);
+      if (!(pk in pIndex)) {
+        pIndex[pk] = projects.length;
+        projects.push({
+          no: pno,
+          status: st,
+          st: statusTokens(st),
+          desc: cDesc >= 0 ? String(r[cDesc] || '').trim() : '',
+          cust: cCust >= 0 ? String(r[cCust] || '').trim() : '',
+          due: ''
+        });
+      }
+      var code = String(r[cItem] || '').trim();
+      if (!code) continue;
+      rowsOk++;
+      var ik = key(code);
+      var d = data[ik];
+      if (!d) {
+        d = data[ik] = {
+          c: code,
+          d: cIDesc >= 0 ? String(r[cIDesc] || '').trim() : '',
+          u: cUm >= 0 ? String(r[cUm] || '').trim() : '',
+          src: '',
+          s: 0, f: 0, w: 0, po: 0, pr: 0,
+          q: {}, tk: {}, poMap: {}, prMap: {}, jobMap: {}, kset: false
+        };
+      }
+      var pi = pIndex[pk];
+      var remain = num(r[cQty]) - (cIss >= 0 ? num(r[cIss]) : 0);
+      d.q[pi] = (d.q[pi] || 0) + remain;
+      if (cTask >= 0) {
+        var tn = String(r[cTask] || '').trim() || '(blank)';
+        var ti = taskIdx[tn];
+        if (ti === undefined) { ti = taskIdx[tn] = tasks.length; tasks.push(tn); }
+        var tm = d.tk[ti] || (d.tk[ti] = {});
+        tm[pi] = (tm[pi] || 0) + remain;
+      }
+    }
+
+    // 2. Stock
+    if (fileMap.stock) {
+      prog('2/6 Parsing Z_ItemStock_HCM.csv ...');
+      var stkCsv = parseCSV(await readFileText(fileMap.stock));
+      var sItem = colIdx(stkCsv.h, ['item']);
+      var sQty = colIdx(stkCsv.h, ['location_on_hand']);
+      if (sItem >= 0 && sQty >= 0) {
+        for (var j = 0; j < stkCsv.rows.length; j++) {
+          var sr = stkCsv.rows[j];
+          var sd = data[key(sr[sItem])];
+          if (sd) sd.s += num(sr[sQty]);
+        }
+      }
+    }
+
+    // 3. KSP Item
+    if (fileMap.item) {
+      prog('3/6 Parsing Z_KSPItem_HCM.csv ...');
+      var itCsv = parseCSV(await readFileText(fileMap.item));
+      var kItem = colIdx(itCsv.h, ['item']);
+      var kAlloc = colIdx(itCsv.h, ['allocated_to_prod']);
+      var kDesc = colIdx(itCsv.h, ['description']);
+      var kUm = colIdx(itCsv.h, ['u_m', 'u/m']);
+      var kSrc = colIdx(itCsv.h, ['source']);
+      if (kItem >= 0) {
+        for (var k = 0; k < itCsv.rows.length; k++) {
+          var kr = itCsv.rows[k];
+          var kd = data[key(kr[kItem])];
+          if (!kd || kd.kset) continue;
+          kd.kset = true;
+          if (kAlloc >= 0) kd.f = num(kr[kAlloc]);
+          if (kDesc >= 0 && kr[kDesc]) kd.d = String(kr[kDesc]).trim();
+          if (kUm >= 0 && kr[kUm]) kd.u = String(kr[kUm]).trim();
+          if (kSrc >= 0 && kr[kSrc]) kd.src = String(kr[kSrc]).trim();
+        }
+      }
+    }
+
+    // 4. PO
+    if (fileMap.po) {
+      prog('4/6 Parsing Z_KSPPO_HCM.csv ...');
+      var poCsv = parseCSV(await readFileText(fileMap.po));
+      var oNo = colIdx(poCsv.h, ['po']);
+      var oItem = colIdx(poCsv.h, ['item']);
+      var oQty = colIdx(poCsv.h, ['ordered']);
+      var oProm = colIdx(poCsv.h, ['promise_date']);
+      var oDue = colIdx(poCsv.h, ['due_date']);
+      var oVnd = colIdx(poCsv.h, ['vendor_name']);
+      if (oNo >= 0 && oItem >= 0 && oQty >= 0) {
+        for (var p = 0; p < poCsv.rows.length; p++) {
+          var pr = poCsv.rows[p];
+          var no = String(pr[oNo] || '').trim();
+          var pd = data[key(pr[oItem])];
+          if (!no || !pd) continue;
+          var q = num(pr[oQty]);
+          pd.po += q;
+          var e = pd.poMap[no] || (pd.poMap[no] = { q: 0, prom: '', due: '', vnd: '' });
+          e.q += q;
+          if (!e.prom && oProm >= 0 && pr[oProm]) e.prom = shortDate(pr[oProm]);
+          if (!e.due && oDue >= 0 && pr[oDue]) e.due = shortDate(pr[oDue]);
+          if (!e.vnd && oVnd >= 0 && pr[oVnd]) e.vnd = String(pr[oVnd]).trim();
+        }
+      }
+    }
+
+    // 5. PR
+    if (fileMap.pr) {
+      prog('5/6 Parsing Z_KSPPR_HCM.csv ...');
+      var prCsv = parseCSV(await readFileText(fileMap.pr));
+      var qNo = colIdx(prCsv.h, ['pr']);
+      var qItem = colIdx(prCsv.h, ['item1', 'item']);
+      var qQty = colIdx(prCsv.h, ['ordered1', 'ordered']);
+      var qDue = colIdx(prCsv.h, ['due_date1', 'due_date']);
+      var qSt = colIdx(prCsv.h, ['status']);
+      if (qNo >= 0 && qItem >= 0 && qQty >= 0) {
+        for (var m = 0; m < prCsv.rows.length; m++) {
+          var qr = prCsv.rows[m];
+          var qno = String(qr[qNo] || '').trim();
+          var qd = data[key(qr[qItem])];
+          if (!qno || !qd) continue;
+          var qq = num(qr[qQty]);
+          qd.pr += qq;
+          var qe = qd.prMap[qno] || (qd.prMap[qno] = { q: 0, due: '', st: '' });
+          qe.q += qq;
+          if (!qe.due && qDue >= 0 && qr[qDue]) qe.due = shortDate(qr[qDue]);
+          if (!qe.st && qSt >= 0 && qr[qSt]) qe.st = String(qr[qSt]).trim();
+        }
+      }
+    }
+
+    // 6. Job
+    if (fileMap.job) {
+      prog('6/6 Parsing Z_KSPJob_HCM.csv ...');
+      var jbCsv = parseCSV(await readFileText(fileMap.job));
+      var jNo = colIdx(jbCsv.h, ['job']);
+      var jItem = colIdx(jbCsv.h, ['item']);
+      var jRel = colIdx(jbCsv.h, ['releasesd', 'released']);
+      var jCom = colIdx(jbCsv.h, ['complete']);
+      var jSt = colIdx(jbCsv.h, ['status']);
+      var jFin = colIdx(jbCsv.h, ['finish_date']);
+      if (jNo >= 0 && jItem >= 0 && jRel >= 0 && jCom >= 0) {
+        for (var b = 0; b < jbCsv.rows.length; b++) {
+          var jr = jbCsv.rows[b];
+          var jno = String(jr[jNo] || '').trim();
+          var jd = data[key(jr[jItem])];
+          if (!jno || !jd) continue;
+          if (jSt >= 0 && !JOB_INCLUDE[key(jr[jSt])]) continue;
+          var rel = num(jr[jRel]), com = num(jr[jCom]), rem = rel - com;
+          jd.w += rem;
+          var je = jd.jobMap[jno] || (jd.jobMap[jno] = { rel: 0, com: 0, rem: 0, fin: '', st: '' });
+          je.rel += rel; je.com += com; je.rem += rem;
+          if (!je.fin && jFin >= 0 && jr[jFin]) je.fin = shortDate(jr[jFin]);
+          if (!je.st && jSt >= 0 && jr[jSt]) je.st = String(jr[jSt]).trim();
+        }
+      }
+    }
+
+    prog('Finalizing compact cost-free snapshot...');
+    var items = Object.keys(data).map(function (ik) {
+      var d = data[ik];
+      var qClean = {};
+      Object.keys(d.q).forEach(function (pi) {
+        if (Math.abs(d.q[pi]) > 1e-9) qClean[pi] = rnd(d.q[pi]);
+      });
+      var tqClean = {};
+      Object.keys(d.tk).forEach(function (ti) {
+        var mm = {};
+        var has = false;
+        Object.keys(d.tk[ti]).forEach(function (pi) {
+          if (Math.abs(d.tk[ti][pi]) > 1e-9) { mm[pi] = rnd(d.tk[ti][pi]); has = true; }
+        });
+        if (has) tqClean[ti] = mm;
+      });
+      var pol = Object.keys(d.poMap).sort().map(function (k) {
+        var v = d.poMap[k]; return [k, rnd(v.q), v.prom, v.due, v.vnd];
+      });
+      var prl = Object.keys(d.prMap).sort().map(function (k) {
+        var v = d.prMap[k]; return [k, rnd(v.q), v.due, v.st];
+      });
+      var jbl = Object.keys(d.jobMap).sort().map(function (k) {
+        var v = d.jobMap[k]; return [k, rnd(v.rel), rnd(v.com), rnd(v.rem), v.fin, v.st];
+      });
+      return {
+        c: d.c, d: d.d, u: d.u, src: d.src,
+        cat: category(d.c, d.src),
+        s: rnd(d.s), f: rnd(d.f), po: rnd(d.po), pr: rnd(d.pr), w: rnd(d.w),
+        pol: pol, prl: prl, jbl: jbl, q: qClean, tq: tqClean
+      };
+    }).sort(function (a, b) {
+      if (a.cat !== b.cat) return a.cat - b.cat;
+      var x = key(a.c), y = key(b.c);
+      return x < y ? -1 : (x > y ? 1 : 0);
+    });
+
+    var now = new Date();
+    var ts = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+
+    return {
+      mode: 'project',
+      projects: projects,
+      items: items,
+      tasks: tasks,
+      stats: { resourceRows: totalRows, resourceShown: rowsOk, items: items.length },
+      generatedAt: ts,
+      source: 'Browser CSV Import'
+    };
+  }
+
+  // Lightweight IndexedDB helper for caching snapshots locally
+  function openDB() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open('ksp_master_plan_db', 1);
+      req.onupgradeneeded = function (e) { e.target.result.createObjectStore('kv'); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  async function idbSet(k, val) {
+    try {
+      var db = await openDB();
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, k);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    } catch (e) { return false; }
+  }
+  async function idbGet(k) {
+    try {
+      var db = await openDB();
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('kv', 'readonly');
+        var req = tx.objectStore('kv').get(k);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    } catch (e) { return null; }
+  }
+
+  window.KSP_MP_PARSER = {
+    detectFileRole: detectFileRole,
+    buildSnapshotFromFiles: buildSnapshotFromFiles,
+    idbSet: idbSet,
+    idbGet: idbGet
+  };
+})();

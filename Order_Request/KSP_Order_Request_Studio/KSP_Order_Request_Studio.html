@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSP Order Request Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../shared/theme_responsive.css">
+  <script src="../../shared/theme_responsive.js"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/auth.js"></script>
+  <script src="../../shared/data/company_profiles.js"></script>
+  <script src="../../shared/data/ksp_erp_items.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ==================== LEFT SIDEBAR (390px) ==================== -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <img id="uiLogo" alt="KSP Logo" class="hidden">
+          <span id="uiLogoFallback" class="brand-fallback">KSP</span>
+        </div>
+        <div>
+          <div class="brand-title" data-i18n="appTitle">KSP Order Request Studio</div>
+          <div class="brand-sub" data-i18n="appSub">ระบบแจ้งความต้องการงาน / ออกแบบ / ประเมินราคา</div>
+        </div>
+      </div>
+
+      <!-- 4-Language Bar -->
+      <div class="lang-bar">
+        <button type="button" class="lang-btn active" data-lang="th">🇹🇭 ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">🇬🇧 EN</button>
+        <button type="button" class="lang-btn" data-lang="vi">🇻🇳 VI</button>
+        <button type="button" class="lang-btn" data-lang="zh">🇨🇳 中文</button>
+      </div>
+
+      <!-- User Bar -->
+      <div class="user-bar" id="userBar">
+        <div class="user-info" id="userInfoText">👤 Local Mode · admin</div>
+        <div class="user-actions">
+          <button type="button" class="btn btn-xs" id="btnPortal" data-i18n="btnPortal">Portal</button>
+          <button type="button" class="btn btn-xs hidden" id="btnLogout" data-i18n="btnLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-body">
+      <!-- Card 1: Company Form & Request Meta -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard1">1. แบบฟอร์มบริษัท & หมวดงาน</span>
+        </div>
+        <label class="field-label" data-i18n="lblCompanyForm">Company Form</label>
+        <div class="seg-group" style="margin-bottom:10px">
+          <button type="button" class="seg-btn active" data-company="th">🇹🇭 KSP Thailand</button>
+          <button type="button" class="seg-btn" data-company="vn">🇻🇳 KSP Vietnam</button>
+        </div>
+
+        <label class="field-label" data-i18n="lblCategoryQuick">หมวดงาน (Category)</label>
+        <div class="seg-group-5" style="margin-bottom:10px">
+          <button type="button" class="seg-btn" data-cat-quick="FEED">FEED</button>
+          <button type="button" class="seg-btn" data-cat-quick="FARM">FARM</button>
+          <button type="button" class="seg-btn active" data-cat-quick="FOOD">FOOD</button>
+          <button type="button" class="seg-btn" data-cat-quick="SPECIAL">SPEC</button>
+          <button type="button" class="seg-btn" data-cat-quick="CO">CO</button>
+          <button type="button" class="seg-btn" data-cat-quick="ASSET">ASSET</button>
+          <button type="button" class="seg-btn" data-cat-quick="EXTRA">EXTRA</button>
+        </div>
+
+        <div class="grid-2" style="gap:8px">
+          <div>
+            <label class="field-label" data-i18n="lblReqNo">เลขที่ใบคำขอ</label>
+            <input type="text" id="inReqNo" readonly>
+          </div>
+          <div>
+            <label class="field-label" data-i18n="lblRequester">ผู้แจ้งเรื่อง</label>
+            <input type="text" id="inRequester" data-i18n-ph="phRequester" placeholder="ชื่อฝ่ายขาย / หน้างาน">
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Quick Jump Checklist -->
+      <div class="sb-card">
+        <div class="sb-card-title" data-i18n="sbCard2">2. ขั้นตอนการกรอกข้อมูล</div>
+        <div class="step-nav">
+          <button type="button" class="step-link" data-jump="secCategory">
+            <span data-i18n="navStep1">1. เลือกหมวดงาน</span>
+            <span class="step-badge done" id="chkStep1">FOOD</span>
+          </button>
+          <button type="button" class="step-link" data-jump="secGeneral">
+            <span data-i18n="navStep2">2. ข้อมูลทั่วไปและการติดต่อ</span>
+            <span class="step-badge" id="chkStep2">0/4</span>
+          </button>
+          <button type="button" class="step-link" data-jump="secSchedule">
+            <span data-i18n="navStep3">3. กำหนดการ & ขอบเขตงาน</span>
+            <span class="step-badge" id="chkStep3">0/3</span>
+          </button>
+          <button type="button" class="step-link" data-jump="secCategoryDetail">
+            <span data-i18n="navStep4">4. รายละเอียดเฉพาะหมวดงาน</span>
+            <span class="step-badge" id="chkStep4" data-i18n="badgeOptional">ระบุเพิ่มได้</span>
+          </button>
+          <button type="button" class="step-link" data-jump="secAttachments">
+            <span data-i18n="navStep5">5. แนบรูปภาพ & เอกสาร</span>
+            <span class="step-badge" id="chkStep5">0 ไฟล์</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Sync Info -->
+      <div class="sb-card">
+        <div class="sb-card-title" data-i18n="sbCard3">3. สถานะการจัดเก็บข้อมูล</div>
+        <div id="syncInfoBox" style="font-size:12px; color:var(--muted); line-height:1.5;"></div>
+        <div class="progress-wrap" id="uploadProgressWrap">
+          <div style="font-size:12px; color:#fff;" id="uploadProgressText"></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="uploadProgressFill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed Sidebar Footer -->
+    <div class="sb-foot">
+      <button type="button" class="btn btn-success btn-block" id="btnSubmitSidebar" data-i18n="btnSubmit">
+        📤 ส่งคำขอเข้าสู่ระบบ (Submit Request)
+      </button>
+      <div class="foot-row-2">
+        <button type="button" class="btn btn-primary" id="btnPrintPdf" data-i18n="btnPrint">🖨️ Print / PDF</button>
+        <button type="button" class="btn" id="btnSaveDraft" data-i18n="btnSaveDraft">💾 Save Draft</button>
+      </div>
+      <div class="foot-row">
+        <button type="button" class="btn" id="btnExportJson">📄 JSON</button>
+        <button type="button" class="btn" id="btnExportCsv">📊 CSV</button>
+        <button type="button" class="btn btn-danger" id="btnReset" data-i18n="btnReset">↺ Reset</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== RIGHT MAIN WORKSPACE ==================== -->
+  <main class="main-area">
+    <!-- Top Metrics Toolbar -->
+    <div class="toolbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs" id="btnToggleSidebar" title="ซ่อน/แสดงแถบด้านซ้าย (Toggle Sidebar)" onclick="var sh=document.querySelector('.app-shell'); var c=sh.classList.toggle('sb-collapsed'); this.textContent=c?'▶':'◀';">◀</button>
+        <div class="metrics">
+          <span class="pill info"><span data-i18n="pillCat">หมวดงาน:</span> <b id="mCat">FOOD</b></span>
+          <span class="pill"><span data-i18n="pillPriority">ความเร่งด่วน:</span> <b id="mPriority">ปกติ</b></span>
+          <span class="pill"><span data-i18n="pillFiles">ไฟล์แนบ:</span> <b id="mFiles">0</b></span>
+          <span class="pill ok" id="mModePill">Online</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-xs" id="btnRefreshDash" data-i18n="btnRefresh">🔄 โหลดรายการล่าสุด</button>
+      </div>
+    </div>
+
+    <!-- Workspace View Tabs -->
+    <div class="view-tabs">
+      <button type="button" class="tab-btn active" data-view="form" data-i18n="tabForm">📝 กรอกใบ Order Request</button>
+      <button type="button" class="tab-btn" data-view="preview" data-i18n="tabPreview">📄 พรีวิวเอกสาร A4 (PDF)</button>
+      <button type="button" class="tab-btn" data-view="dashboard">
+        <span data-i18n="tabDash">📋 รายการคำขอทั้งหมด</span> (<span id="dashCount">0</span>)
+      </button>
+    </div>
+
+    <!-- Scrollable Workspace Content -->
+    <div class="workspace-scroll" id="workspaceScroll">
+
+      <!-- ================= VIEW 1: ORDER REQUEST FORM ================= -->
+      <div id="viewForm" class="form-container">
+
+        <!-- STEP 1: Category Selection -->
+        <section class="section-card" id="secCategory">
+          <div class="section-head">
+            <div class="section-title"><span class="step-num">1</span> <span data-i18n="sec1Title">เลือกหมวดงาน (Select Job Category)</span></div>
+            <span class="pill info" id="catBadgeLabel">FOOD</span>
+          </div>
+          <div class="cat-grid" id="catGrid">
+            <div class="cat-card" data-cat="FEED">
+              <div class="cat-icon">🌾</div>
+              <div class="cat-code">FEED</div>
+            </div>
+            <div class="cat-card" data-cat="FARM">
+              <div class="cat-icon">🐔🐷</div>
+              <div class="cat-code">FARM</div>
+            </div>
+            <div class="cat-card active" data-cat="FOOD">
+              <div class="cat-icon">🏭</div>
+              <div class="cat-code">FOOD</div>
+            </div>
+            <div class="cat-card" data-cat="SPECIAL">
+              <div class="cat-icon">⚡</div>
+              <div class="cat-code">SPECIAL</div>
+            </div>
+            <div class="cat-card" data-cat="CO">
+              <div class="cat-icon">📦</div>
+              <div class="cat-code">CO</div>
+            </div>
+            <div class="cat-card" data-cat="ASSET">
+              <div class="cat-icon">🏢</div>
+              <div class="cat-code">ASSET</div>
+            </div>
+            <div class="cat-card" data-cat="EXTRA">
+              <div class="cat-icon">➕</div>
+              <div class="cat-code">EXTRA</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Common General Info -->
+        <section class="section-card" id="secGeneral">
+          <div class="section-head">
+            <div class="section-title"><span class="step-num">2</span> <span data-i18n="sec2Title">หมวดที่ 1: ข้อมูลทั่วไปและการติดต่อ</span></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label"><span data-i18n="fProjectName">ชื่อโครงการ / ชื่องาน</span> <span class="req">*</span></label>
+              <input type="text" id="f_project_name" data-i18n-ph="phProjectName">
+            </div>
+            <div>
+              <label class="field-label"><span data-i18n="fCustomerName">ชื่อลูกค้า / บริษัทลูกค้า</span> <span class="req">*</span></label>
+              <input type="text" id="f_customer_name" data-i18n-ph="phCustomerName">
+            </div>
+            <div class="col-span-2">
+              <label class="field-label"><span data-i18n="fSiteLocation">สถานที่ / พิกัดหน้างาน</span> <span class="req">*</span></label>
+              <textarea id="f_site_location" rows="2" data-i18n-ph="phSiteLocation"></textarea>
+            </div>
+            <div class="col-span-2">
+              <label class="field-label"><span data-i18n="fCustomerContact">ข้อมูลการติดต่อกลับลูกค้า</span> <span class="req">*</span></label>
+              <input type="text" id="f_customer_contact" data-i18n-ph="phCustomerContact">
+            </div>
+            <div class="col-span-2">
+              <label class="field-label"><span data-i18n="fCustomerStatus">ประเภทลูกค้า / สถานะโครงการ</span> <span class="req">*</span></label>
+              <div class="check-grid" id="grpCustomerStatus"></div>
+              <input type="text" id="f_customer_status_other" class="hidden" style="margin-top:8px" data-i18n-ph="phCustomerStatusOther">
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Schedule & Support Scope -->
+        <section class="section-card" id="secSchedule">
+          <div class="section-head">
+            <div class="section-title"><span class="step-num">3</span> <span data-i18n="sec3Title">หมวดที่ 2: กำหนดเวลานัดหมาย & ขอบเขตการสนับสนุน</span></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label"><span data-i18n="fPriority">ความสำคัญ / ความเร่งด่วน</span> <span class="req">*</span></label>
+              <select id="f_priority">
+                <option value="normal" data-i18n="priNormal">ปกติ (ตามคิวงาน)</option>
+                <option value="urgent" data-i18n="priUrgent">ด่วน (Urgent)</option>
+                <option value="critical" data-i18n="priCritical">ด่วนมาก (Critical / Bidding Deadline)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label"><span data-i18n="fDueDate">วันที่ต้องการรับเอกสารราคา / งานออกแบบเขียนแบบ</span> <span class="req">*</span></label>
+              <input type="date" id="f_due_date">
+            </div>
+            <div>
+              <label class="field-label" data-i18n="fMeetingType">นัดหมายดูหน้างาน / ชี้แจงแบบ</label>
+              <select id="f_meeting_type">
+                <option value="none" data-i18n="meetNone">ไม่มีนัดหมาย</option>
+                <option value="meeting" data-i18n="meetMeeting">มีนัดประชุมชี้แจงแบบ (Site / Online Meeting)</option>
+                <option value="survey" data-i18n="meetSurvey">นัดเข้าสำรวจหน้างาน (Site Survey)</option>
+              </select>
+            </div>
+            <div id="wrapMeetingDt" class="hidden">
+              <label class="field-label" data-i18n="fMeetingDt">วันที่และเวลานัดหมายดูสถานที่ / ชี้แจงแบบ</label>
+              <input type="datetime-local" id="f_meeting_datetime">
+            </div>
+
+            <div class="col-span-2">
+              <label class="field-label"><span data-i18n="fSupportScope">ต้องการให้ฝ่ายออกแบบประเมินราคาทำอะไร?</span> <span class="req">*</span></label>
+              <div class="check-grid" id="grpSupportScope"></div>
+              <input type="text" id="f_support_scope_other" class="hidden" style="margin-top:8px" data-i18n-ph="phSupportScopeOther">
+            </div>
+
+            <div>
+              <label class="field-label" data-i18n="fHasDrawings">มีแบบก่อสร้างและเอกสารชี้แจงแบบแนบมาด้วยหรือไม่</label>
+              <select id="f_has_drawings">
+                <option value="yes" data-i18n="drawYes">มี พร้อมแนบ</option>
+                <option value="partial" data-i18n="drawPartial">มีบางส่วน (จะส่งเพิ่มเติมภายหลัง)</option>
+                <option value="no" data-i18n="drawNo">ไม่มี (ขอให้ออกแบบเบื้องต้นจากข้อมูลหน้างาน)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" data-i18n="fCompleteness">ระดับความสมบูรณ์ของแบบ / ข้อมูลที่ได้รับมา</label>
+              <select id="f_drawing_completeness">
+                <option value="" data-i18n="compPlaceholder">-- ไม่ระบุ / เลือกระดับความสมบูรณ์ --</option>
+                <option value="complete" data-i18n="compComplete">สมบูรณ์พร้อมถอดราคา (For Construction / For Bidding)</option>
+                <option value="preliminary" data-i18n="compPrelim">แบบเบื้องต้น / Concept Drawing</option>
+                <option value="sketch" data-i18n="compSketch">มีเฉพาะสเก็ตช์ / รูปถ่าย / ข้อมูลปากเปล่า</option>
+                <option value="spec_only" data-i18n="compSpecOnly">มีเฉพาะรายการ Spec / TOR ไม่มีแบบ</option>
+                <option value="none" data-i18n="compNone">ยังไม่มีแบบ / ไม่มีข้อมูลเลย</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Dynamic Category-Specific Section -->
+        <section class="section-card" id="secCategoryDetail">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="step-num">4</span>
+              <span id="catDetailHeading"></span>
+            </div>
+            <span class="pill info" id="catDetailPill">FOOD</span>
+          </div>
+          <div id="catDetailContainer"></div>
+        </section>
+
+        <!-- STEP 5: Attachments & Special Notes -->
+        <section class="section-card" id="secAttachments">
+          <div class="section-head">
+            <div class="section-title"><span class="step-num">5</span> <span data-i18n="sec5Title">หมวดที่ 4: แนบรูปภาพ เอกสารประกอบ และเงื่อนไขพิเศษ</span></div>
+          </div>
+
+          <div class="upload-box" data-group="OTHER">
+            <div class="upload-head">
+              <div class="upload-title" data-i18n="upAllTitle">📎 เอกสารแนบ / รูปภาพประกอบ (แนบได้หลายไฟล์)</div>
+              <label class="btn btn-xs btn-primary" style="cursor:pointer">
+                <span data-i18n="btnPickFile">+ เลือกไฟล์</span>
+                <input type="file" multiple data-file-input="OTHER" class="hidden">
+              </label>
+            </div>
+            <div class="upload-sub" data-i18n="upAllSub">รองรับทุกประเภทไฟล์ (PDF, รูปภาพ, Word, Excel, CAD, ZIP ฯลฯ — เลือกแนบได้พร้อมกันหลายไฟล์ไม่จำกัดขนาด)</div>
+            <div class="file-list" id="fileList_OTHER"></div>
+          </div>
+
+          <div style="margin-top:16px">
+            <label class="field-label" data-i18n="fSpecialNotes">ข้อกำหนดพิเศษ / เงื่อนไขลูกค้า / หมายเหตุเพิ่มเติม</label>
+            <textarea id="f_special_notes" rows="3" data-i18n-ph="phSpecialNotes"></textarea>
+          </div>
+
+          <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnPreviewFromForm" data-i18n="btnPreviewForm">📄 ดูพรีวิวใบคำขอ A4</button>
+            <button type="button" class="btn btn-success" id="btnSubmitMain" style="padding:10px 22px; font-size:14px;" data-i18n="btnSubmit">
+              📤 ส่งคำขอเข้าสู่ระบบ (Submit Request)
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= VIEW 2: A4 PRINT PREVIEW ================= -->
+      <div id="viewPreview" class="hidden">
+        <div class="pdf-sheet" id="pdfSheet"></div>
+      </div>
+
+      <!-- ================= VIEW 3: REQUESTS DASHBOARD ================= -->
+      <div id="viewDashboard" class="hidden">
+        <div class="section-card">
+          <div class="dash-controls">
+            <div class="section-title" data-i18n="dashTitle">📋 รายการ Order Request ทั้งหมด</div>
+            <div class="dash-filters">
+              <input type="text" id="dashSearch" data-i18n-ph="phDashSearch">
+              <select id="dashFilterCat">
+                <option value="" data-i18n="optAllCat">ทุกหมวด (All)</option>
+                <option value="FEED">FEED</option>
+                <option value="FARM">FARM</option>
+                <option value="FOOD">FOOD</option>
+                <option value="SPECIAL">SPECIAL</option>
+                <option value="CO">CO</option>
+                <option value="ASSET">ASSET</option>
+                <option value="EXTRA">EXTRA</option>
+              </select>
+              <select id="dashFilterStatus">
+                <option value="" data-i18n="optAllStatus">ทุกสถานะ (All)</option>
+                <option value="NEW">NEW</option>
+                <option value="REVIEWING">REVIEWING</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="QUOTED">QUOTED</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+            </div>
+          </div>
+          <div class="items-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thReqNo">Request No.</th>
+                  <th data-i18n="thDate">วันที่แจ้ง</th>
+                  <th data-i18n="thCat">หมวด</th>
+                  <th data-i18n="thProjCust">โครงการ / ลูกค้า</th>
+                  <th data-i18n="thRequester">ผู้แจ้ง</th>
+                  <th data-i18n="thDue">กำหนดส่ง</th>
+                  <th data-i18n="thPriority">ความเร่งด่วน</th>
+                  <th data-i18n="thStatus">สถานะ</th>
+                  <th data-i18n="thAction">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="dashTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Detail / Status Update Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="margin:0; color:#fff; font-size:16px;" id="modalTitle"></h3>
+      <button type="button" class="btn btn-xs" id="btnCloseModal" data-i18n="btnClose">✕ ปิด</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="ac-list" id="itemAcFloat" style="position:fixed; z-index:9000;"></div>
+<div class="toast" id="toast"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

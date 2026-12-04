@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSP Master Plan — Production &amp; Material Planning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../shared/theme_responsive.css">
+  <script src="../../shared/theme_responsive.js"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/auth.js"></script>
+  <script src="../../shared/data/company_profiles.js"></script>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- ==================== LEFT SIDEBAR (390px, collapsible) ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <img id="uiLogo" alt="KSP Logo" class="hidden">
+          <span id="uiLogoFallback" class="brand-fallback">KSP</span>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div class="brand-title" data-i18n="appTitle">KSP Master Plan</div>
+          <div class="brand-sub" data-i18n="appSub">วางแผนผลิต ติดตามโปรเจกต์ สต็อก PO / PR / Job</div>
+        </div>
+      </div>
+
+      <!-- 4-Language Bar -->
+      <div class="lang-bar">
+        <button type="button" class="lang-btn active" data-lang="th">🇹🇭 ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en">🇬🇧 EN</button>
+        <button type="button" class="lang-btn" data-lang="vi">🇻🇳 VI</button>
+        <button type="button" class="lang-btn" data-lang="zh">🇨🇳 中文</button>
+      </div>
+
+      <!-- User Bar -->
+      <div class="user-bar" id="userBar">
+        <div class="user-info" id="userInfoText">👤 Local Mode · admin</div>
+        <div class="user-actions">
+          <button type="button" class="btn btn-xs" id="btnPortal" data-i18n="btnPortal">Portal</button>
+          <button type="button" class="btn btn-xs hidden" id="btnLogout" data-i18n="btnLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-body">
+      <!-- Card 1: Company Form, Site & Data Mode -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard1">1. แบบฟอร์มบริษัท, โรงงาน &amp; โหมดข้อมูล</span>
+        </div>
+        <label class="field-label" data-i18n="lblSite">โรงงาน / Site (แยกฐานข้อมูล 100%)</label>
+        <div class="seg-group" id="siteGroup" style="margin-bottom:10px">
+          <button type="button" class="seg-btn active" data-site="HCM">🏭 HCM (Binh Duong)</button>
+          <button type="button" class="seg-btn" data-site="HAN">🏭 HAN (Hai Duong)</button>
+        </div>
+
+        <label class="field-label" data-i18n="lblCompanyForm">Company Form (Print Header)</label>
+        <div class="seg-group" style="margin-bottom:10px">
+          <button type="button" class="seg-btn active" data-company="th">🇹🇭 KSP Thailand</button>
+          <button type="button" class="seg-btn" data-company="vn">🇻🇳 KSP Vietnam</button>
+        </div>
+
+        <label class="field-label" data-i18n="lblPlanMode">มุมมองแผน (Planning Mode)</label>
+        <div class="seg-group seg-3" id="modeGroup">
+          <button type="button" class="seg-btn active" data-mode="project">Project</button>
+          <button type="button" class="seg-btn" data-mode="co">CO</button>
+          <button type="button" class="seg-btn" data-mode="ci">CI</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Smart Planning & Purchasing Action Filters -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard2">2. ตัวกรองด่วนฝ่ายวางแผน &amp; จัดซื้อ</span>
+          <button type="button" class="btn btn-xs" id="btnClearQuick" data-i18n="btnClear">↺ ล้าง</button>
+        </div>
+        <div class="alert-nav">
+          <button type="button" class="alert-btn alert-red" data-qf="shortage">
+            <span data-i18n="qfShortage">🔴 ต้องสั่งซื้อ/ผลิตเพิ่ม (PO/Job &lt; 0)</span>
+            <span class="alert-count" id="cntShortage">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-amber" data-qf="not_enough">
+            <span data-i18n="qfNotEnough">🟠 สต็อกไม่พอสำหรับโปรเจกต์ที่เลือก</span>
+            <span class="alert-count" id="cntNotEnough">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-info" data-qf="wait_po">
+            <span data-i18n="qfWaitPO">📦 รอรับของจาก PO (ตามจัดซื้อ)</span>
+            <span class="alert-count" id="cntWaitPO">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-purple" data-qf="wait_pr">
+            <span data-i18n="qfWaitPR">📝 มี PR ค้างเปิด PO (PR &gt; 0)</span>
+            <span class="alert-count" id="cntWaitPR">0</span>
+          </button>
+          <button type="button" class="alert-btn alert-green" data-qf="in_job">
+            <span data-i18n="qfInJob">⚙️ กำลังผลิต (Active Job WIP)</span>
+            <span class="alert-count" id="cntInJob">0</span>
+          </button>
+          <button type="button" class="alert-btn" data-qf="has_note">
+            <span data-i18n="qfHasNote">💬 มีโน้ตติดตามงาน</span>
+            <span class="alert-count" id="cntHasNote">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Item Categories -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard3">3. หมวดสินค้า (Category)</span>
+        </div>
+        <div class="cat-nav" id="sbCatNav">
+          <button type="button" class="cat-nav-btn active" data-cat="0">
+            <span>🌐 <span data-i18n="catAll">ทั้งหมด (All)</span></span>
+            <span class="step-badge" id="cntCat0">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-cat="1">
+            <span>🏭 <span data-i18n="cat1">1. Manufactured (ผลิตเอง)</span></span>
+            <span class="step-badge" id="cntCat1">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-cat="2">
+            <span>🛒 <span data-i18n="cat2">2. Purchased (ซื้อทั่วไป)</span></span>
+            <span class="step-badge" id="cntCat2">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-cat="3">
+            <span>🚢 <span data-i18n="cat3">3. Purchased - ลงท้าย I</span></span>
+            <span class="step-badge" id="cntCat3">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-cat="4">
+            <span>📦 <span data-i18n="cat4">4. Purchased - ลงท้าย NB</span></span>
+            <span class="step-badge" id="cntCat4">0</span>
+          </button>
+          <button type="button" class="cat-nav-btn" data-cat="5">
+            <span>🔧 <span data-i18n="cat5">5. Purchased - อื่นๆ (ตัวอักษร)</span></span>
+            <span class="step-badge" id="cntCat5">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 4: ERP Data Sync & Status -->
+      <div class="sb-card">
+        <div class="sb-card-title">
+          <span data-i18n="sbCard4">4. ฐานข้อมูล ERP &amp; Cloud Sync</span>
+        </div>
+        <div id="syncStatusBox" class="sync-status-box"></div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenImport" style="flex:1" data-i18n="btnImportERP">📥 นำเข้า CSV / Sync ERP</button>
+          <button type="button" class="btn btn-sm" id="btnRefreshCloud" title="Reload from Cloud">🔄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIXED FOOTER -->
+    <div class="sb-foot">
+      <button type="button" class="btn btn-primary" id="btnPrintPdf" data-i18n="btnPrintPdf">🖨️ พิมพ์ / บันทึก PDF รายงานของขาด</button>
+      <div class="foot-row">
+        <button type="button" class="btn btn-sm" id="btnExportShortage" data-i18n="btnExportShortage">📊 CSV ของขาด</button>
+        <button type="button" class="btn btn-sm" id="btnExportMatrix" data-i18n="btnExportMatrix">📋 CSV ตารางเต็ม</button>
+        <button type="button" class="btn btn-sm" id="btnResetAll" data-i18n="btnReset">↺ รีเซ็ต</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== RIGHT MAIN WORKSPACE ==================== -->
+  <main class="main-area">
+    <!-- Top Metric Toolbar -->
+    <header class="toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-xs" id="btnToggleSidebar" title="Toggle Sidebar">◀</button>
+        <div class="view-tabs" id="viewTabs">
+          <button type="button" class="vtab active" data-view="matrix" data-i18n="tabMatrix">📊 ตารางวัตถุดิบ</button>
+          <button type="button" class="vtab" data-view="schedule">
+            <span data-i18n="tabSchedule">📅 คุมกำหนดส่งโปรเจกต์</span>
+            <span class="vtab-badge hidden" id="badgeMissingDue">0</span>
+          </button>
+        </div>
+        <div class="metrics">
+          <span class="pill"><span data-i18n="kpiItems">รายการ:</span> <b id="kpiItems">0</b></span>
+          <span class="pill"><span data-i18n="kpiProjects">โปรเจกต์:</span> <b id="kpiProjects">0/0</b></span>
+          <span class="pill pill-red"><span data-i18n="kpiShort">ของขาด (PO/Job&lt;0):</span> <b id="kpiShort">0</b></span>
+          <span class="pill pill-amber"><span data-i18n="kpiWait">รอรับ PO/Job:</span> <b id="kpiWait">0</b></span>
+          <span class="pill pill-green"><span data-i18n="kpiReady">พร้อมใช้:</span> <b id="kpiReady">0</b></span>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <label class="toggle-inline" id="lblSortByDueWrap" title="Sort project columns by nearest Due Date">
+          <input type="checkbox" id="chkSortByDue" checked>
+          <span data-i18n="lblSortByDue">เรียงโปรเจกต์ตามวันส่ง</span>
+        </label>
+        <label class="toggle-inline" id="lblFreezeWrap" title="Freeze all summary columns vs compact freeze">
+          <input type="checkbox" id="chkFreezeAll" checked>
+          <span data-i18n="lblFreezeAll">ตรึงคอลัมน์สรุป</span>
+        </label>
+        <span class="info-text" id="statusLine"></span>
+      </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" id="filterBar">
+      <input type="text" id="qSearch" class="search-input" data-i18n-placeholder="phSearchItem" placeholder="ค้นหารหัส Item / ชื่ออุปกรณ์ / โน้ต...">
+
+      <!-- Status dropdown -->
+      <details class="dd" id="ddStatus">
+        <summary id="sumStatus">Status ▾</summary>
+        <div class="dd-panel">
+          <div class="dd-list" id="stList"></div>
+        </div>
+      </details>
+
+      <!-- Due Date dropdown -->
+      <details class="dd" id="ddDue">
+        <summary id="sumDue">Due Date ▾</summary>
+        <div class="dd-panel">
+          <input type="text" id="dqSearch" class="dd-search" data-i18n-placeholder="phSearchDue" placeholder="ค้นหา Due Date...">
+          <div class="dd-list" id="duList"></div>
+        </div>
+      </details>
+
+      <!-- Project dropdown -->
+      <details class="dd" id="ddProj">
+        <summary id="sumProj">Project ▾</summary>
+        <div class="dd-panel dd-panel-wide">
+          <div id="pjGroups" class="pj-groups"></div>
+          <input type="text" id="pqSearch" class="dd-search" data-i18n-placeholder="phSearchProj" placeholder="ค้นหารหัสโปรเจกต์ / ชื่อลูกค้า...">
+          <div class="dd-tools">
+            <button type="button" class="btn btn-xs" id="btnPjAll" data-i18n="btnSelectShown">เลือกที่แสดง</button>
+            <button type="button" class="btn btn-xs" id="btnPjNone" data-i18n="btnClearShown">ล้างที่แสดง</button>
+          </div>
+          <div class="dd-list" id="pjList"></div>
+        </div>
+      </details>
+
+      <button type="button" class="btn btn-primary btn-sm" id="btnApplyFilter" data-i18n="btnApply">ตกลง</button>
+      <button type="button" class="btn btn-sm" id="btnClearFilter" data-i18n="btnClearAll">ล้างทั้งหมด</button>
+    </div>
+
+    <!-- Main Virtual-Scrolled Matrix Table -->
+    <div id="msgBanner" class="msg-banner hidden"></div>
+    <div class="table-wrap" id="tableWrap">
+      <table id="mpTable"></table>
+    </div>
+
+    <!-- Project Delivery Schedule Board (Structured Due Date Management) -->
+    <section class="schedule-view hidden" id="scheduleView">
+      <div class="sch-bar">
+        <input type="text" id="schSearch" class="search-input" data-i18n-placeholder="phSearchProj" placeholder="ค้นหารหัสโปรเจกต์ / ชื่อลูกค้า / ผู้รับผิดชอบ...">
+        <div class="sch-pills" id="schFilterPills">
+          <button type="button" class="sch-pill active" data-sf="all" data-i18n="sfAll">ทั้งหมด</button>
+          <button type="button" class="sch-pill sch-pill-warn" data-sf="missing"><span data-i18n="sfMissing">⚠️ ยังไม่ลงวันส่ง</span> <b id="sfCntMissing">0</b></button>
+          <button type="button" class="sch-pill sch-pill-red" data-sf="overdue"><span data-i18n="sfOverdue">🔴 เลยกำหนด</span> <b id="sfCntOverdue">0</b></button>
+          <button type="button" class="sch-pill sch-pill-amber" data-sf="soon"><span data-i18n="sfSoon">🟠 ภายใน 14 วัน</span> <b id="sfCntSoon">0</b></button>
+          <button type="button" class="sch-pill" data-sf="active" data-i18n="sfActive">🔵 ยืนยัน / กำลังผลิต</button>
+          <button type="button" class="sch-pill" data-sf="closed" data-i18n="sfClosed">✅ เสร็จสิ้น / ยกเลิก</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="btnCopyMissing" data-i18n="btnCopyMissing">📋 คัดลอกรายชื่อที่ยังไม่ลงวันส่ง (ตาม Sales)</button>
+          <button type="button" class="btn btn-sm" id="btnExportSchedule" data-i18n="btnExportSchedule">📊 CSV กำหนดส่ง</button>
+        </div>
+      </div>
+      <div class="sch-table-wrap">
+        <table class="sch-table" id="schTable">
+          <thead>
+            <tr>
+              <th style="width:110px" data-i18n="schColUrg">ความเร่งด่วน</th>
+              <th style="width:125px" data-i18n="schColProj">รหัสโปรเจกต์</th>
+              <th style="min-width:210px" data-i18n="schColDesc">รายละเอียด / ลูกค้า</th>
+              <th style="width:125px" data-i18n="schColStatus">สถานะแผน</th>
+              <th style="width:110px" data-i18n="schColDue">วันกำหนดส่ง</th>
+              <th style="width:82px" data-i18n="schColPrio">ความสำคัญ</th>
+              <th style="width:115px" data-i18n="schColOwner">ผู้รับผิดชอบ</th>
+              <th style="width:185px" data-i18n="schColReady">ความพร้อมวัตถุดิบ</th>
+              <th style="min-width:140px" data-i18n="schColRemark">หมายเหตุ / แบ่งงวดส่ง</th>
+              <th style="width:155px" data-i18n="schColAct">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="schTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== FLOATING POPUPS ==================== -->
+<!-- Interactive PO / PR / Job / CI-Job Detail & Comment Popup -->
+<div id="tipBox" class="popup-box"></div>
+
+<!-- Column Filter / Sort Popup -->
+<div id="cfBox" class="popup-box"></div>
+
+<!-- Per-Project Task & % Picker Popup -->
+<div id="tkpBox" class="popup-box"></div>
+
+<!-- Note / Due Date / Bulk Note Editor Popup -->
+<div id="edBox" class="popup-box ed-box">
+  <div class="ed-title" id="edTitle"></div>
+  <div id="edContent"></div>
+  <div class="ed-btns">
+    <button type="button" class="btn btn-primary btn-sm" id="edSaveBtn" data-i18n="btnSave">บันทึก</button>
+    <button type="button" class="btn btn-danger btn-sm hidden" id="edDelBtn" data-i18n="btnDelete">ลบโน้ต</button>
+    <button type="button" class="btn btn-sm" id="edCancelBtn" data-i18n="btnCancel">ยกเลิก</button>
+  </div>
+  <div class="ed-msg" id="edMsg"></div>
+</div>
+
+<!-- ==================== ERP CSV IMPORT & CLOUD SYNC MODAL ==================== -->
+<div id="importModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" data-i18n="impTitle">📥 นำเข้าข้อมูล ERP CSV &amp; อัปเดตขึ้น Cloud (ไม่ต้อง Copy วาง Sheet)</div>
+        <div class="modal-sub" data-i18n="impSub">ลากวางไฟล์ CSV จากโฟลเดอร์ D:\KSP Vietnam\เว็บวางแผน หรือกดเลือกทั้งโฟลเดอร์ — ระบบตัดคอลัมน์ราคาทุนออกอัตโนมัติ 100%</div>
+      </div>
+      <button type="button" class="btn btn-xs" id="btnCloseImport">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="imp-site-bar">
+        <span data-i18n="impTargetSite">🏭 Site เป้าหมายที่จะอัปเดต:</span>
+        <b id="impSiteBadge" class="site-badge">HCM (Binh Duong)</b>
+        <span style="font-size:11.5px;color:var(--muted)" id="impExpectHint">คาดหวังไฟล์ลงท้าย _HCM.csv</span>
+      </div>
+
+      <div class="imp-warn hidden" id="impSiteWarn"></div>
+
+      <div class="drop-zone" id="dropZone">
+        <div style="font-size:28px;margin-bottom:6px">📂</div>
+        <div style="font-weight:700;color:#fff;margin-bottom:4px" data-i18n="impDropText">ลากไฟล์ CSV ทั้ง 6 ไฟล์มาวางที่นี่</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="impDropHint">Z_Project_HCM.csv · Z_ItemStock_HCM.csv · Z_KSPItem_HCM.csv · Z_KSPPO_HCM.csv · Z_KSPPR_HCM.csv · Z_KSPJob_HCM.csv</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer">
+            <span data-i18n="impPickFolder">📁 เลือกโฟลเดอร์ (ทั้ง 6 ไฟล์อัตโนมัติ)</span>
+            <input type="file" id="inFolder" webkitdirectory directory multiple hidden>
+          </label>
+          <label class="btn btn-sm" style="cursor:pointer">
+            <span data-i18n="impPickFiles">📄 เลือกไฟล์ CSV</span>
+            <input type="file" id="inFiles" accept=".csv" multiple hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="file-slots" id="fileSlots"></div>
+
+      <div class="imp-progress hidden" id="impProgress"></div>
+
+      <div class="imp-tip">
+        <strong>💡 <span data-i18n="impWhyTitle">ทำไมวิธีนี้สะดวกกว่า Copy-Paste ลง Google Sheets?</span></strong>
+        <div data-i18n="impWhyDesc">ระบบประมวลผลไฟล์ ERP กว่า 160,000 แถวในเครื่องทันที (~2 วินาที) ย่อเหลือ Snapshot ขนาดเล็ก ~500 KB (ตัด Plan_Cost / Actual_Cost ออกทั้งหมด) แล้วบันทึกขึ้น Google Drive ให้ทีมวางแผนและจัดซื้อเปิดดูพร้อมกันได้ใน 1 วินาที โดยที่ Due Date, Task และโน้ตเดิมทั้งหมดไม่หาย!</div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sm" id="btnCancelImport" data-i18n="btnClose">ปิด</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-sm" id="btnLoadLocalOnly" disabled data-i18n="impLoadLocal">💻 ใช้งานในเครื่องนี้ก่อน</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPublishCloud" disabled data-i18n="impPublishCloud">☁️ บันทึก &amp; แชร์ขึ้น Cloud ให้ทั้งทีม</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== STRUCTURED PROJECT SCHEDULE MODAL ==================== -->
+<div id="scheduleModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="width:min(620px,100%)">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="schModTitle">📅 กำหนดวันส่งงานโปรเจกต์</div>
+        <div class="modal-sub" id="schModSub"></div>
+      </div>
+      <button type="button" class="btn btn-xs" id="btnCloseSchMod">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label" data-i18n="schColStatus">สถานะแผน (Planning Status)</label>
+          <select id="schInStatus" class="form-ctrl">
+            <option value="PENDING_DATE">⚪ รอกำหนดส่ง (Pending Date)</option>
+            <option value="CONFIRMED">🔵 ยืนยันวันส่งแล้ว (Confirmed)</option>
+            <option value="IN_PRODUCTION">🟡 กำลังผลิต/จัดซื้อ (In Production)</option>
+            <option value="READY">🟢 พร้อมจัดส่ง (Ready to Ship)</option>
+            <option value="DELIVERED">✅ ส่งมอบเสร็จสิ้น (Delivered)</option>
+            <option value="HOLD">⏸️ ชะลองาน (On Hold)</option>
+            <option value="CANCELLED">⛔ ยกเลิก (Cancelled)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="schColDue">วันกำหนดส่งมาตรฐาน (YYYY-MM-DD)</label>
+          <input type="date" id="schInDue" class="form-ctrl">
+        </div>
+        <div>
+          <label class="field-label" data-i18n="schColPrio">ระดับความสำคัญ (Priority)</label>
+          <select id="schInPrio" class="form-ctrl">
+            <option value="URGENT">🔴 ด่วนมาก (Urgent)</option>
+            <option value="HIGH">🟠 สำคัญ (High)</option>
+            <option value="NORMAL">🔵 ปกติ (Normal)</option>
+            <option value="LOW">⚪ ต่ำ (Low)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="schColOwner">ผู้รับผิดชอบ (Sales / PM / Planner)</label>
+          <input type="text" id="schInOwner" class="form-ctrl" maxlength="80" placeholder="เช่น คุณสมชาย / Sales VN">
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" data-i18n="schColRemark">หมายเหตุ / รายละเอียดแบ่งงวดส่ง (Delivery Phase / Remark)</label>
+        <textarea id="schInRemark" class="form-ctrl" rows="2" maxlength="500" placeholder="เช่น งวด 1 Silo ส่ง 15 ธ.ค. / งวด 2 ตู้ไฟ ส่ง 30 ธ.ค."></textarea>
+      </div>
+
+      <div id="schReasonWrap" class="hidden">
+        <label class="field-label" style="color:#fde68a" data-i18n="schLblReason">⚠️ เหตุผลการเลื่อน/เปลี่ยนวันส่ง (บันทึกในประวัติอัตโนมัติ)</label>
+        <input type="text" id="schInReason" class="form-ctrl" maxlength="200" placeholder="เช่น ลูกค้าขอเลื่อนหน้างานยังไม่พร้อม / รออะไหล่นำเข้า">
+      </div>
+
+      <div id="schHistWrap" class="sch-hist-wrap hidden">
+        <div class="field-label" data-i18n="schLblHistory">🕒 ประวัติการแก้ไขกำหนดส่ง (Change Log)</div>
+        <div id="schHistList" class="sch-hist-list"></div>
+      </div>
+
+      <div class="ed-msg" id="schModMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sm" id="btnCancelSchMod" data-i18n="btnCancel">ยกเลิก</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnSaveSchMod" data-i18n="btnSave">💾 บันทึกกำหนดส่ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PRINT A4 LANDSCAPE REPORT SHEET (Hidden on screen) ==================== -->
+<div id="printReport" class="print-only"></div>
+
+<script src="i18n.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

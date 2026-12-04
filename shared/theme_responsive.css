@@ -1,0 +1,640 @@
+/* ==========================================================================
+   KSP Web Apps — Shared Typography, Dark/Light Theme & Responsive Layout
+   Applies to: Portal, Admin, Order Request, Engineering Desk, Purchasing Desk, Master Plan
+   (Excludes Panel Report Studio)
+   ========================================================================== */
+
+/* ===== 1. Refined Typography & Desktop Fit (Laptop 1366px+ & Desktop) ===== */
+html, body {
+  font-family: "Sarabun", "Noto Sans Thai", "Tahoma", "Leelawadee UI", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Slightly trimmer sidebar on laptops (1280-1440px) so main workspace breathes */
+@media (min-width: 901px) and (max-width: 1480px) {
+  .sidebar { width: 330px !important; min-width: 330px !important; max-width: 330px !important; }
+}
+@media (min-width: 1481px) {
+  .sidebar { width: 355px !important; min-width: 355px !important; max-width: 355px !important; }
+}
+.app-shell.sb-collapsed .sidebar {
+  width: 0 !important; min-width: 0 !important; max-width: 0 !important;
+  border-right: 0 !important; overflow: hidden !important;
+}
+
+/* Theme toggle button styling */
+.ksp-theme-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  background: var(--panel2, #1e293b); border: 1px solid var(--border, #2d3b4e);
+  color: var(--text, #e2e8f0); border-radius: 6px; padding: 3px 9px;
+  font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: .15s; white-space: nowrap;
+}
+.ksp-theme-btn:hover { border-color: var(--accent, #38bdf8); }
+.ksp-flag { display: inline-block; vertical-align: middle; flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); }
+
+/* Mobile drawer backdrop */
+.ksp-mobile-backdrop {
+  display: none; position: fixed; inset: 0; z-index: 95;
+  background: rgba(2, 6, 23, .6); backdrop-filter: blur(2px);
+}
+.ksp-mobile-backdrop.open { display: block; }
+
+/* ==========================================================================
+   2. LIGHT MODE (html[data-theme="light"])
+   ========================================================================== */
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel2: #f8fafc;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --green: #16a34a;
+  --amber: #d97706;
+  --red: #dc2626;
+  --purple: #7c3aed;
+  --teal: #0f766e;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* Portal & Admin boxes */
+html[data-theme="light"] .box {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .1) !important;
+}
+html[data-theme="light"] .box h1,
+html[data-theme="light"] .box h2,
+html[data-theme="light"] .who b,
+html[data-theme="light"] .card h3 { color: #0f172a !important; }
+html[data-theme="light"] .card {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .card:hover {
+  background: #eff6ff !important;
+  border-color: #0284c7 !important;
+}
+
+/* Sidebar */
+html[data-theme="light"] .sidebar {
+  background: #ffffff !important;
+  border-right-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .sb-head {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%) !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .brand-title,
+html[data-theme="light"] .user-info b,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .modal-title,
+html[data-theme="light"] .modal-sec-title,
+html[data-theme="light"] .pill b { color: #0f172a !important; }
+html[data-theme="light"] .brand-logo-wrap { border: 1px solid #e2e8f0; }
+
+html[data-theme="light"] .user-bar {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+html[data-theme="light"] .sb-card {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .sb-foot {
+  background: #f8fafc !important;
+  border-top-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .lang-btn,
+html[data-theme="light"] .seg-btn,
+html[data-theme="light"] .cat-nav-btn,
+html[data-theme="light"] .alert-btn,
+html[data-theme="light"] .step-link,
+html[data-theme="light"] .btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+html[data-theme="light"] .lang-btn:hover,
+html[data-theme="light"] .seg-btn:hover,
+html[data-theme="light"] .cat-nav-btn:hover,
+html[data-theme="light"] .alert-btn:hover,
+html[data-theme="light"] .step-link:hover,
+html[data-theme="light"] .btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #0284c7;
+  color: #0f172a;
+}
+html[data-theme="light"] .lang-btn.active,
+html[data-theme="light"] .seg-btn.active,
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .vtab.active,
+html[data-theme="light"] .tab-btn.active,
+html[data-theme="light"] .sch-pill.active,
+html[data-theme="light"] .erp-site-btn.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .btn-success { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+html[data-theme="light"] .btn-danger { background: #fee2e2 !important; border-color: #f87171 !important; color: #b91c1c !important; }
+html[data-theme="light"] .btn-danger:hover:not(:disabled) { background: #dc2626 !important; color: #fff !important; }
+html[data-theme="light"] .btn-amber { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+
+html[data-theme="light"] .cat-nav-btn.active {
+  background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important;
+}
+html[data-theme="light"] .alert-red.has-items { background: #fef2f2 !important; border-color: #fca5a5 !important; color: #991b1b !important; }
+html[data-theme="light"] .alert-amber.has-items { background: #fffbeb !important; border-color: #fcd34d !important; color: #92400e !important; }
+html[data-theme="light"] .alert-info.has-items .alert-count { background: #e0f2fe !important; color: #0369a1 !important; }
+html[data-theme="light"] .alert-purple.has-items .alert-count { background: #f3e8ff !important; color: #6d28d9 !important; }
+html[data-theme="light"] .alert-green.has-items .alert-count { background: #dcfce7 !important; color: #15803d !important; }
+
+/* Main Workspace, Toolbars, Filter Bars, Inputs */
+html[data-theme="light"] .main-area,
+html[data-theme="light"] .workspace-scroll,
+html[data-theme="light"] .table-wrap,
+html[data-theme="light"] .schedule-view {
+  background: #f1f5f9 !important;
+}
+html[data-theme="light"] .toolbar,
+html[data-theme="light"] .view-tabs,
+html[data-theme="light"] .filter-bar,
+html[data-theme="light"] .sch-bar {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .vtab { color: #475569; }
+html[data-theme="light"] .pill {
+  background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important;
+}
+html[data-theme="light"] .pill-red { background: #fef2f2 !important; border-color: #fca5a5 !important; }
+html[data-theme="light"] .pill-red b { color: #dc2626 !important; }
+html[data-theme="light"] .pill-amber { background: #fffbeb !important; border-color: #fcd34d !important; }
+html[data-theme="light"] .pill-amber b { color: #b45309 !important; }
+html[data-theme="light"] .pill-green { background: #f0fdf4 !important; border-color: #86efac !important; }
+html[data-theme="light"] .pill-green b { color: #15803d !important; }
+
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .search-input,
+html[data-theme="light"] .form-ctrl,
+html[data-theme="light"] .dd-search {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder { color: #94a3b8 !important; }
+
+/* Cards, Sections, Upload Boxes, Checkboxes, Modals */
+html[data-theme="light"] .section-card,
+html[data-theme="light"] .cat-card,
+html[data-theme="light"] .check-item,
+html[data-theme="light"] .upload-box,
+html[data-theme="light"] .deliverable-drop,
+html[data-theme="light"] .modal-card,
+html[data-theme="light"] .modal-box,
+html[data-theme="light"] .modal-sec,
+html[data-theme="light"] .dd-panel,
+html[data-theme="light"] .popup-box,
+html[data-theme="light"] .ac-list,
+html[data-theme="light"] .erp-ac-menu,
+html[data-theme="light"] .kanban-col,
+html[data-theme="light"] .kanban-card {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .cat-card.active {
+  background: #e0f2fe !important; border-color: #0284c7 !important;
+}
+html[data-theme="light"] .cat-code { color: #0f172a !important; }
+html[data-theme="light"] .modal-head,
+html[data-theme="light"] .modal-foot {
+  background: #f8fafc !important; border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .dd summary {
+  background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+}
+html[data-theme="light"] .dd summary.act {
+  background: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important;
+}
+html[data-theme="light"] #cfBox .cfl,
+html[data-theme="light"] #tkpBox .cfl,
+html[data-theme="light"] .sch-hist-item,
+html[data-theme="light"] .drop-zone {
+  background: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+}
+html[data-theme="light"] .fslot { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+html[data-theme="light"] .fslot .fs-name { color: #0f172a !important; }
+html[data-theme="light"] .imp-tip { background: #f0fdf4 !important; border-color: #86efac !important; color: #166534 !important; }
+html[data-theme="light"] .imp-tip strong { color: #15803d !important; }
+html[data-theme="light"] .imp-site-bar { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+html[data-theme="light"] .imp-warn { background: #fef2f2 !important; border-color: #fca5a5 !important; color: #991b1b !important; }
+html[data-theme="light"] .kv-val,
+html[data-theme="light"] .file-chip,
+html[data-theme="light"] .erp-ac-code,
+html[data-theme="light"] .erp-ac-desc { color: #0f172a !important; }
+
+/* Standard Tables (Order Request / Engineering Desk / Purchasing Desk / Schedule Board) */
+html[data-theme="light"] .data-table th,
+html[data-theme="light"] .queue-table th,
+html[data-theme="light"] .items-table th,
+html[data-theme="light"] .sch-table th,
+html[data-theme="light"] .popup-box th {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .data-table td,
+html[data-theme="light"] .queue-table td,
+html[data-theme="light"] .items-table td,
+html[data-theme="light"] .sch-table td,
+html[data-theme="light"] .popup-box td {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .data-table tbody tr:hover td,
+html[data-theme="light"] .queue-table tbody tr:hover td,
+html[data-theme="light"] .sch-table tbody tr:hover td {
+  background: #f1f5f9 !important;
+}
+html[data-theme="light"] .sch-table td div[style*="color:#fff"] { color: #0f172a !important; }
+html[data-theme="light"] .sch-table td[style*="color:#fff"] { color: #0f172a !important; }
+html[data-theme="light"] .sch-table td[style*="color:#cbd5e1"] { color: #334155 !important; }
+html[data-theme="light"] .urg-over { background: #fee2e2 !important; color: #b91c1c !important; }
+html[data-theme="light"] .urg-soon { background: #fef3c7 !important; color: #b45309 !important; }
+html[data-theme="light"] .urg-ok   { background: #dcfce7 !important; color: #15803d !important; }
+html[data-theme="light"] .urg-miss { background: #f1f5f9 !important; color: #475569 !important; }
+html[data-theme="light"] .urg-done { background: #e0f2fe !important; color: #0369a1 !important; }
+
+/* Engineering Desk / Purchasing Desk / Order Request — High-Contrast Light Mode */
+html[data-theme="light"] .due-banner {
+  background: linear-gradient(90deg, #fef3c7 0%, #ffedd5 100%) !important;
+  border-color: #f59e0b !important;
+  color: #78350f !important;
+}
+html[data-theme="light"] .due-banner-text,
+html[data-theme="light"] .due-banner-text b { color: #78350f !important; }
+
+/* Fix any hardcoded light-colored text inside tables, cards, modals in Light Mode */
+html[data-theme="light"] .data-table td [style*="color:#fff"],
+html[data-theme="light"] .data-table td [style*="color: #fff"],
+html[data-theme="light"] .data-table td [style*="color:#f8fafc"],
+html[data-theme="light"] .data-table td [style*="color:#e2e8f0"],
+html[data-theme="light"] table.purch-table td [style*="color:#fff"],
+html[data-theme="light"] table.purch-table td [style*="color:#f8fafc"],
+html[data-theme="light"] table.purch-table td [style*="color:#f1f5f9"],
+html[data-theme="light"] table.purch-table td [style*="color:#e2e8f0"],
+html[data-theme="light"] table.purch-table td [style*="color:#cbd5e1"],
+html[data-theme="light"] table.eng-items-table td [style*="color:#fff"],
+html[data-theme="light"] table.eng-items-table td [style*="color:#f8fafc"],
+html[data-theme="light"] .job-card [style*="color:#fff"],
+html[data-theme="light"] .job-card [style*="color: #fff"],
+html[data-theme="light"] .modal-box [style*="color:#fff"],
+html[data-theme="light"] .modal-box [style*="color: #fff"],
+html[data-theme="light"] .modal-box [style*="color:#f8fafc"],
+html[data-theme="light"] .modal-box [style*="color:#f1f5f9"],
+html[data-theme="light"] .modal-card [style*="color:#fff"],
+html[data-theme="light"] .modal-card [style*="color: #fff"],
+html[data-theme="light"] .section-card [style*="color:#fff"],
+html[data-theme="light"] .section-card [style*="color: #fff"] {
+  color: #0f172a !important;
+}
+html[data-theme="light"] [style*="color:#fde68a"],
+html[data-theme="light"] [style*="color: #fde68a"],
+html[data-theme="light"] [style*="color:#fcd34d"],
+html[data-theme="light"] [style*="color: #fcd34d"] {
+  color: #92400e !important;
+}
+html[data-theme="light"] [style*="color:#fca5a5"],
+html[data-theme="light"] [style*="color: #fca5a5"] {
+  color: #b91c1c !important;
+}
+html[data-theme="light"] [style*="color:#86efac"],
+html[data-theme="light"] [style*="color: #86efac"] {
+  color: #15803d !important;
+}
+html[data-theme="light"] [style*="color:#93c5fd"],
+html[data-theme="light"] [style*="color: #93c5fd"],
+html[data-theme="light"] [style*="color:#7dd3fc"] {
+  color: #0369a1 !important;
+}
+
+/* Status, Priority, Due-Date & Purchasing Badges in Light Mode */
+html[data-theme="light"] .st-NEW         { background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+html[data-theme="light"] .st-REVIEWING   { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+html[data-theme="light"] .st-IN_PROGRESS { background: #f3e8ff !important; color: #6d28d9 !important; border-color: #c084fc !important; }
+html[data-theme="light"] .st-QUOTED      { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #60a5fa !important; }
+html[data-theme="light"] .st-COMPLETED   { background: #dcfce7 !important; color: #15803d !important; border-color: #4ade80 !important; }
+html[data-theme="light"] .st-CANCELLED   { background: #fee2e2 !important; color: #b91c1c !important; border-color: #f87171 !important; }
+
+html[data-theme="light"] .pri-tag-critical { color: #b91c1c !important; }
+html[data-theme="light"] .pri-tag-urgent   { color: #b45309 !important; }
+html[data-theme="light"] .pri-tag-normal   { color: #334155 !important; }
+
+html[data-theme="light"] .due-pill,
+html[data-theme="light"] .due-badge { font-weight: 700; }
+html[data-theme="light"] .due-overdue,
+html[data-theme="light"] .due-overdue-tag,
+html[data-theme="light"] .due-pill.due-overdue,
+html[data-theme="light"] .due-badge.overdue { background: #fee2e2 !important; color: #b91c1c !important; border-color: #f87171 !important; }
+html[data-theme="light"] .due-soon,
+html[data-theme="light"] .due-soon-tag,
+html[data-theme="light"] .due-pill.due-soon,
+html[data-theme="light"] .due-badge.soon    { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+html[data-theme="light"] .due-ok,
+html[data-theme="light"] .due-ok-tag,
+html[data-theme="light"] .due-pill.due-ok,
+html[data-theme="light"] .due-badge.ok      { background: #e2e8f0 !important; color: #1e293b !important; border-color: #94a3b8 !important; }
+html[data-theme="light"] .due-done-tag      { background: #dcfce7 !important; color: #15803d !important; border-color: #4ade80 !important; }
+html[data-theme="light"] .due-none          { background: #e2e8f0 !important; color: #475569 !important; }
+
+html[data-theme="light"] .purch-badge-wait { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+html[data-theme="light"] .purch-badge-ok   { background: #dcfce7 !important; color: #15803d !important; border-color: #22c55e !important; }
+html[data-theme="light"] .purch-price-box  { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+
+html[data-theme="light"] table.eng-items-table input.cost-erp    { background: #f1f5f9 !important; color: #0369a1 !important; border-color: #cbd5e1 !important; }
+html[data-theme="light"] table.eng-items-table input.cost-manual { background: #fffbeb !important; color: #92400e !important; border-color: #f59e0b !important; }
+html[data-theme="light"] table.eng-items-table input.item-is-new { background: #fef3c7 !important; color: #92400e !important; border-color: #d97706 !important; }
+
+html[data-theme="light"] .job-card {
+  background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important;
+}
+html[data-theme="light"] .job-card-title,
+html[data-theme="light"] .job-card-req,
+html[data-theme="light"] .jc-title,
+html[data-theme="light"] .modal-title-wrap,
+html[data-theme="light"] .eng-items-title,
+html[data-theme="light"] .kit-card-title,
+html[data-theme="light"] .upload-title,
+html[data-theme="light"] .file-name,
+html[data-theme="light"] .ac-item-top,
+html[data-theme="light"] .stat b,
+html[data-theme="light"] header h1 { color: #0f172a !important; }
+
+html[data-theme="light"] label.field-label { color: #334155 !important; }
+html[data-theme="light"] .pill.ok,
+html[data-theme="light"] .step-badge.done,
+html[data-theme="light"] .purch-price-box.has-price,
+html[data-theme="light"] .purch-chk.checked,
+html[data-theme="light"] .purch-toggle.checked,
+html[data-theme="light"] .fslot.ok .fs-meta,
+html[data-theme="light"] .ready-bar .rb-o,
+html[data-theme="light"] .erp-ac-prices b,
+html[data-theme="light"] .good,
+html[data-theme="light"] .ok { color: #15803d !important; }
+
+html[data-theme="light"] .pill.warn,
+html[data-theme="light"] .btn-new-item,
+html[data-theme="light"] .btn-new-tag,
+html[data-theme="light"] .input-is-new,
+html[data-theme="light"] .item-code-new,
+html[data-theme="light"] .new-item-badge,
+html[data-theme="light"] .cost-manual-ref,
+html[data-theme="light"] .erp-ac-new-opt,
+html[data-theme="light"] .ready-bar .rb-w,
+html[data-theme="light"] .sch-pill-warn b,
+html[data-theme="light"] .note { color: #92400e !important; }
+
+html[data-theme="light"] .pill.danger,
+html[data-theme="light"] .spec-rm-btn,
+html[data-theme="light"] .ready-bar .rb-s,
+html[data-theme="light"] .sch-pill-red b,
+html[data-theme="light"] .ed-msg,
+html[data-theme="light"] .bad { color: #b91c1c !important; }
+
+html[data-theme="light"] .cost-ref,
+html[data-theme="light"] .erp-site-BD { color: #0369a1 !important; }
+html[data-theme="light"] .erp-site-HD,
+html[data-theme="light"] .ai-result-title,
+html[data-theme="light"] .ai-meta-pill { color: #6d28d9 !important; }
+html[data-theme="light"] .ai-result-box,
+html[data-theme="light"] .ai-result-text { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+
+/* Purchasing Desk Verification Table & Engineering Items Table in Light Mode */
+html[data-theme="light"] table.purch-table th,
+html[data-theme="light"] table.eng-items-table th {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] table.purch-table td,
+html[data-theme="light"] table.eng-items-table td {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] table.purch-table tr.row-confirmed td {
+  background: #f0fdf4 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .item-code-pill {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .item-code-new {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+}
+html[data-theme="light"] input.purch-price-input.has-val {
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #22c55e !important;
+}
+html[data-theme="light"] .purch-toggle {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .purch-toggle.checked {
+  background: #dcfce7 !important;
+  border-color: #22c55e !important;
+}
+html[data-theme="light"] .erp-site-BD { background: #e0f2fe !important; border-color: #7dd3fc !important; }
+html[data-theme="light"] .erp-site-HD { background: #f3e8ff !important; border-color: #c084fc !important; }
+html[data-theme="light"] .erp-ac-item:hover,
+html[data-theme="light"] .erp-ac-item.active,
+html[data-theme="light"] .ac-item:hover { background: #e0f2fe !important; }
+
+/* Master Plan Schedule Status Tags in Light Mode */
+html[data-theme="light"] .st-CONFIRMED     { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+html[data-theme="light"] .st-HOLD          { background: #f3e8ff !important; color: #6d28d9 !important; border-color: #c084fc !important; }
+html[data-theme="light"] .st-READY         { background: #dcfce7 !important; color: #15803d !important; border-color: #4ade80 !important; }
+html[data-theme="light"] .st-DELIVERED     { background: #d1fae5 !important; color: #047857 !important; border-color: #34d399 !important; }
+
+/* Category Pills in Light Mode (keep crisp dark pill or dark-on-pastel) */
+html[data-theme="light"] .cat-FARM    { background: #dcfce7 !important; color: #15803d !important; border-color: #4ade80 !important; }
+html[data-theme="light"] .cat-FOOD    { background: #e0f2fe !important; color: #0369a1 !important; border-color: #38bdf8 !important; }
+html[data-theme="light"] .cat-FEED    { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+html[data-theme="light"] .cat-SPECIAL { background: #f3e8ff !important; color: #6d28d9 !important; border-color: #c084fc !important; }
+html[data-theme="light"] .cat-CO      { background: #ffedd5 !important; color: #c2410c !important; border-color: #fb923c !important; }
+html[data-theme="light"] .cat-ASSET   { background: #e2e8f0 !important; color: #1e293b !important; border-color: #94a3b8 !important; }
+html[data-theme="light"] .cat-EXTRA   { background: #fce7f3 !important; color: #be185d !important; border-color: #f472b6 !important; }
+
+html[data-theme="light"] .tab-btn { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+html[data-theme="light"] .tab-btn:hover { background: #e0f2fe !important; color: #0369a1 !important; }
+html[data-theme="light"] .prog-track { background: #e2e8f0 !important; }
+html[data-theme="light"] .eng-items-summary { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+html[data-theme="light"] .kit-bar { background: #fffbeb !important; border-color: #f59e0b !important; color: #78350f !important; }
+
+/* Master Plan Virtual Matrix Table — Light Mode (100% opaque + sealed subpixel seams) */
+html[data-theme="light"] #mpTable th,
+html[data-theme="light"] #mpTable td {
+  border-right-color: #cbd5e1 !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-theme="light"] #mpTable thead th,
+html[data-theme="light"] #mpTable th.fz {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: -1.5px 0 0 #1e3a8a;
+}
+html[data-theme="light"] #mpTable th.prj { background: #0f766e !important; color: #ffffff !important; }
+html[data-theme="light"] #mpTable th.prj.prj-over { background: #b91c1c !important; }
+html[data-theme="light"] #mpTable th.prj.prj-soon { background: #b45309 !important; }
+html[data-theme="light"] #mpTable th.prj.prj-closed { background: #64748b !important; }
+html[data-theme="light"] #mpTable tbody td {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td { background: #f8fafc !important; }
+html[data-theme="light"] #mpTable tbody tr:hover td { background: #eff6ff !important; }
+html[data-theme="light"] #mpTable td.pc { background: #f8fafc !important; }
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td.pc { background: #f1f5f9 !important; }
+html[data-theme="light"] #mpTable td.item { color: #0369a1 !important; }
+html[data-theme="light"] #mpTable td.c-um { color: #475569 !important; }
+html[data-theme="light"] #mpTable td.zero { color: #94a3b8 !important; }
+html[data-theme="light"] #mpTable td.fc.cmt { color: #0284c7 !important; }
+
+html[data-theme="light"] #mpTable td.neg { color: #b91c1c !important; background: #fee2e2 !important; }
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td.neg { background: #fecaca !important; }
+html[data-theme="light"] #mpTable tbody tr:hover td.neg { background: #fca5a5 !important; }
+
+html[data-theme="light"] #mpTable td.fz { box-shadow: -1.5px 0 0 #ffffff; }
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td.fz { box-shadow: -1.5px 0 0 #f8fafc; }
+html[data-theme="light"] #mpTable tbody tr:hover td.fz { box-shadow: -1.5px 0 0 #eff6ff; }
+html[data-theme="light"] #mpTable td.fz.neg { box-shadow: -1.5px 0 0 #fee2e2; }
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td.fz.neg { box-shadow: -1.5px 0 0 #fecaca; }
+
+html[data-theme="light"] #mpTable th.fz-shadow {
+  border-right: 2px solid #0284c7 !important;
+  box-shadow: -1.5px 0 0 #1e3a8a, 4px 0 10px rgba(15,23,42,.18) !important;
+}
+html[data-theme="light"] #mpTable td.fz-shadow {
+  border-right: 2px solid #0284c7 !important;
+  box-shadow: -1.5px 0 0 #ffffff, 4px 0 10px rgba(15,23,42,.15) !important;
+}
+html[data-theme="light"] #mpTable tbody tr:nth-child(even) td.fz-shadow {
+  box-shadow: -1.5px 0 0 #f8fafc, 4px 0 10px rgba(15,23,42,.15) !important;
+}
+html[data-theme="light"] #mpTable td.fz-shadow.neg {
+  box-shadow: -1.5px 0 0 #fee2e2, 4px 0 10px rgba(15,23,42,.15) !important;
+}
+html[data-theme="light"] #mpTable tr.grp td {
+  background: #dbeafe !important; color: #1e3a8a !important; border-bottom-color: #93c5fd !important;
+}
+html[data-theme="light"] #mpTable tr.grp td span { background: #dbeafe !important; }
+
+/* ==========================================================================
+   3. RESPONSIVE DESIGN — TABLET & MOBILE (≤ 900px & ≤ 600px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  html, body { font-size: 14px; }
+
+  .app-shell { position: relative; }
+
+  /* Sidebar becomes a clean slide-over drawer on mobile/tablet */
+  .sidebar {
+    position: fixed !important;
+    top: 0; left: 0; bottom: 0;
+    width: min(86vw, 340px) !important;
+    min-width: 0 !important;
+    max-width: 86vw !important;
+    z-index: 100 !important;
+    transform: translateX(-105%);
+    transition: transform .22s ease !important;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, .45);
+  }
+  .app-shell.mobile-sb-open .sidebar {
+    transform: translateX(0);
+  }
+  /* Ignore desktop sb-collapsed on mobile */
+  .app-shell.sb-collapsed .sidebar {
+    width: min(86vw, 340px) !important;
+    overflow: hidden;
+  }
+
+  .main-area { width: 100vw !important; max-width: 100vw !important; }
+
+  .toolbar { padding: 7px 10px !important; gap: 6px !important; }
+  .toolbar .metrics { gap: 4px !important; }
+  .pill { font-size: 11px !important; padding: 2px 7px !important; }
+  .filter-bar, .sch-bar { padding: 7px 10px !important; gap: 6px !important; }
+  .search-input, .filter-search { width: 100% !important; min-width: 0 !important; flex: 1 1 100%; }
+
+  /* Form & modal grids adapt cleanly */
+  .grid-2, .grid-3, .form-grid-2, .upload-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .col-span-2 { grid-column: auto !important; }
+  .cat-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; gap: 8px !important; }
+  .check-grid { grid-template-columns: 1fr !important; }
+  .form-container { padding: 10px !important; }
+  .section-card { padding: 12px !important; }
+
+  /* Prevent iOS zoom on input focus */
+  input[type="text"], input[type="date"], input[type="number"], input[type="email"],
+  input[type="password"], select, textarea {
+    font-size: 15px !important;
+  }
+
+  /* Smooth touch scroll on all tables */
+  .table-wrap, .sch-table-wrap, .queue-table-wrap, .items-table-wrap, .table-scroll {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto !important;
+  }
+
+  /* On mobile Master Plan, unfreeze non-Item columns so user can see project numbers */
+  #mpTable th.fz:not(:first-child),
+  #mpTable td.fz:not(:first-child) {
+    position: relative !important;
+    left: auto !important;
+    z-index: 1 !important;
+    box-shadow: none !important;
+    border-right-width: 1px !important;
+  }
+
+  /* Modals fit mobile screen nicely */
+  .modal-backdrop { padding: 8px !important; }
+  .modal-card, .modal-box { width: 100% !important; max-height: 94vh !important; border-radius: 10px !important; }
+  .modal-head, .modal-body, .modal-foot { padding: 11px 12px !important; }
+  .popup-box { max-width: calc(100vw - 16px) !important; overflow-x: auto; }
+  .view-tabs { overflow-x: auto; flex-wrap: nowrap !important; }
+}
+
+@media (max-width: 560px) {
+  .box { padding: 18px !important; }
+  .cards { grid-template-columns: 1fr !important; }
+  .foot-row { grid-template-columns: repeat(3, 1fr) !important; gap: 4px !important; }
+  .btn { padding: 7px 10px; font-size: 12.5px; }
+  .toolbar-right { width: 100%; justify-content: space-between; }
+}
