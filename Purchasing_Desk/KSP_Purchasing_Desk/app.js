@@ -453,6 +453,9 @@
       return `
         <tr class="${rowCls}" data-row-req="${esc(r.request_no)}" style="cursor:pointer">
           <td style="white-space:nowrap">
+            <button type="button" class="btn btn-xs btn-primary" data-open-req="${esc(r.request_no)}">${esc(t('btnOpen'))}</button>
+          </td>
+          <td style="white-space:nowrap">
             <div><b style="color:var(--accent)">${esc(r.request_no)}</b></div>
             <span class="status-badge st-${esc(st)}" style="margin-top:2px">${esc(st)}</span>
           </td>
@@ -484,9 +487,6 @@
           </td>
           <td style="white-space:nowrap">
             ${stats.hasNew ? `<span class="new-item-badge">${esc(t('newItemsTag', { n: stats.newCount }))}</span>` : '<span style="color:var(--muted)">-</span>'}
-          </td>
-          <td style="white-space:nowrap">
-            <button type="button" class="btn btn-xs btn-primary" data-open-req="${esc(r.request_no)}">${esc(t('btnOpen'))}</button>
           </td>
         </tr>
       `;

@@ -536,6 +536,10 @@
       const canQuickClaim = canManage() && !String(r.assigned_to || '').trim() && st !== 'COMPLETED' && st !== 'CANCELLED';
       return `
         <tr class="${due.state === 'overdue' ? 'row-overdue' : ''}" data-row-req="${esc(r.request_no)}" style="cursor:pointer">
+          <td style="white-space:nowrap">
+            <button type="button" class="btn btn-xs btn-primary" data-open-req="${esc(r.request_no)}">${esc(t('btnOpen'))}</button>
+            ${canQuickClaim ? `<button type="button" class="btn btn-xs btn-success" data-claim-req="${esc(r.request_no)}" style="margin-left:4px">${esc(t('btnClaim'))}</button>` : ''}
+          </td>
           <td><b style="color:var(--accent)">${esc(r.request_no)}</b></td>
           <td><span class="cat-pill cat-${esc(r.category)}">${esc(r.category)}</span></td>
           <td>
@@ -558,10 +562,6 @@
             ${r.boq_no ? `<div>BOQ: <b>${esc(r.boq_no)}</b></div>` : ''}
             ${r.quotation_no ? `<div>QT: <b>${esc(r.quotation_no)}</b></div>` : ''}
             ${(!r.boq_no && !r.quotation_no) ? '<span style="color:var(--muted)">-</span>' : ''}
-          </td>
-          <td style="white-space:nowrap">
-            <button type="button" class="btn btn-xs btn-primary" data-open-req="${esc(r.request_no)}">${esc(t('btnOpen'))}</button>
-            ${canQuickClaim ? `<button type="button" class="btn btn-xs btn-success" data-claim-req="${esc(r.request_no)}" style="margin-left:4px">${esc(t('btnClaim'))}</button>` : ''}
           </td>
         </tr>
       `;

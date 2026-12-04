@@ -1571,6 +1571,10 @@
     const pLabel = { normal: t('priShortNormal'), urgent: t('priShortUrgent'), critical: t('priShortCritical') };
     tb.innerHTML = rows.map((r) => `
       <tr>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn btn-xs btn-primary" data-view-req="${esc(r.request_no)}">${esc(t('btnViewManage'))}</button>
+          ${state.role === 'admin' ? `<button type="button" class="btn btn-xs btn-danger" data-del-req="${esc(r.request_no)}" style="margin-left:4px">${esc(t('btnDeleteReq'))}</button>` : ''}
+        </td>
         <td><b style="color:var(--accent)">${esc(r.request_no)}</b></td>
         <td style="white-space:nowrap; font-size:12px; color:var(--muted)">${esc(String(r.created_at || '').slice(0, 16))}</td>
         <td><span class="cat-pill">${esc(r.category)}</span></td>
@@ -1582,10 +1586,6 @@
         <td style="white-space:nowrap">${esc(String(r.due_date || '').slice(0, 10))}</td>
         <td style="white-space:nowrap">${pLabel[r.priority] || esc(r.priority)}</td>
         <td><span class="status-badge st-${esc(r.status || 'NEW')}">${esc(r.status || 'NEW')}</span></td>
-        <td style="white-space:nowrap">
-          <button type="button" class="btn btn-xs btn-primary" data-view-req="${esc(r.request_no)}">${esc(t('btnViewManage'))}</button>
-          ${state.role === 'admin' ? `<button type="button" class="btn btn-xs btn-danger" data-del-req="${esc(r.request_no)}" style="margin-left:4px">${esc(t('btnDeleteReq'))}</button>` : ''}
-        </td>
       </tr>
     `).join('');
 
