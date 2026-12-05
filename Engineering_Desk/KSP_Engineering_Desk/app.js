@@ -12,7 +12,7 @@
   const DIRECT_UPLOAD_LIMIT = 15 * 1024 * 1024;
   const CHUNK_SIZE = 8 * 1024 * 1024;
   const ENG_GROUPS = ['ENG_DRAWING', 'ENG_BOQ', 'ENG_QUOTE', 'ENG_OTHER', 'ITEM_SPEC'];
-  const MAIN_STATUSES = ['NEW', 'REVIEWING', 'IN_PROGRESS', 'QUOTED', 'COMPLETED'];
+  const MAIN_STATUSES = ['NEW', 'REVIEWING', 'QUOTED', 'COMPLETED'];
 
   const state = {
     lang: 'th',
@@ -842,7 +842,7 @@
             <div>
               <label class="field-label">${esc(t('lblStatus'))}</label>
               <select id="m_status" ${dis}>
-                ${['NEW', 'REVIEWING', 'IN_PROGRESS', 'QUOTED', 'COMPLETED', 'CANCELLED'].map((s) =>
+                ${['NEW', 'REVIEWING', 'QUOTED', 'COMPLETED', 'CANCELLED'].map((s) =>
                   `<option value="${s}" ${st === s ? 'selected' : ''}>${s}</option>`).join('')}
               </select>
             </div>

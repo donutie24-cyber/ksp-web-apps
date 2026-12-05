@@ -1969,7 +1969,7 @@
             <div>
               <label class="field-label">${esc(t('mStatus'))}</label>
               <select id="m_status">
-                ${['NEW', 'REVIEWING', 'IN_PROGRESS', 'QUOTED', 'COMPLETED', 'CANCELLED'].map((st) =>
+                ${['NEW', 'REVIEWING', 'QUOTED', 'COMPLETED', 'CANCELLED'].map((st) =>
                   `<option value="${st}" ${rec.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
             </div>
